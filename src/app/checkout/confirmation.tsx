@@ -52,17 +52,17 @@ export default function OrderConfirmationScreen() {
             <View style={{
               flexDirection: 'row',
               alignItems: 'center',
-              backgroundColor: isPaid ? '#ECFDF5' : '#FFFBEB',
+              backgroundColor: isPaid ? COLORS.successLight : COLORS.goldLight,
               paddingHorizontal: 8,
               paddingVertical: 3,
               borderRadius: 6,
               borderWidth: 1,
-              borderColor: isPaid ? '#A7F3D0' : '#FDE68A',
+              borderColor: isPaid ? COLORS.successBorder : COLORS.warningBorder,
             }}>
               <Text style={{
                 fontSize: 12,
                 fontWeight: '700',
-                color: isPaid ? '#047857' : '#B45309',
+                color: isPaid ? COLORS.primary : COLORS.goldDark,
               }}>
                 {isPaid
                   ? (language === 'as' ? 'অনলাইন পৰিশোধ সম্পন্ন (Razorpay)' : 'Paid Online (Razorpay Verified)')
@@ -115,7 +115,7 @@ export default function OrderConfirmationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.background,
     paddingHorizontal: 24,
     justifyContent: 'space-between',
   },
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   detailsCard: {
     width: '100%',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: 18,
     padding: 18,
     borderWidth: 1,
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   continueBtn: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.softSage,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.2)',
+    borderColor: COLORS.primaryBorder,
   },
   continueBtnText: {
     color: COLORS.primary,

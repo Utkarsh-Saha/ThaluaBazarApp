@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   ratingLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#D97706',
+    color: COLORS.goldDark,
     marginBottom: 14,
     textAlign: 'center',
   },

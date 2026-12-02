@@ -22,11 +22,12 @@ import {
   Search,
   Check,
 } from 'lucide-react-native';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '../constants/theme';
 import { useLanguage } from '../context/LanguageContext';
 import { useListings } from '../context/ListingsContext';
 import { ASSAM_DISTRICTS } from '../lib/location';
 import { triggerHaptic } from '../lib/haptics';
+import { JaapiLogoMark } from './ui/CulturalMotifs';
 
 interface HeaderProps {
   title?: string;
@@ -82,9 +83,12 @@ export const Header: React.FC<HeaderProps> = ({
     <View style={[styles.headerContainer, { paddingTop: Math.max(insets.top, 12) }]}>
       <View style={styles.topRow}>
         <View style={styles.titleSection}>
-          <Text style={styles.appName}>
-            {title || (language === 'as' ? 'থলুৱা বজাৰ' : 'Thaluwa Bazar')}
-          </Text>
+          <View style={styles.brandRow}>
+            {!title ? <JaapiLogoMark size={22} /> : null}
+            <Text style={styles.appName} numberOfLines={1}>
+              {title || (language === 'as' ? 'থলুৱা বজাৰ' : 'Thaluwa Bazar')}
+            </Text>
+          </View>
 
           {subtitle ? (
             <Text style={styles.subtitle} numberOfLines={1}>
@@ -99,11 +103,11 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               activeOpacity={0.7}
             >
-              <MapPin size={12} color={COLORS.primary} />
+              <MapPin size={13} color={COLORS.freshLeaf} />
               <Text style={styles.locationText} numberOfLines={1}>
                 {displayLocation}
               </Text>
-              <ChevronDown size={12} color={COLORS.textSecondary} />
+              <ChevronDown size={13} color={COLORS.textSecondary} />
             </TouchableOpacity>
           )}
         </View>
@@ -115,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({
               onPress={handleLanguageToggle}
               activeOpacity={0.8}
             >
-              <Globe size={15} color={COLORS.primary} />
+              <Globe size={14} color={COLORS.primary} />
               <Text style={styles.langText}>
                 {language === 'en' ? 'অসমীয়া' : 'English'}
               </Text>
@@ -123,36 +127,44 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           <TouchableOpacity
-            style={styles.notifBtn}
+            style={styles.iconBtn}
             onPress={() => {
               triggerHaptic('light');
               router.push('/messages');
             }}
             activeOpacity={0.8}
+            accessibilityLabel="Messages"
           >
-            <MessageCircle size={17} color={COLORS.text} />
+            <MessageCircle size={18} color={COLORS.text} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.notifBtn}
+            style={styles.iconBtn}
             onPress={() => {
               triggerHaptic('light');
               router.push('/notifications');
             }}
             activeOpacity={0.8}
+            accessibilityLabel="Notifications"
           >
-            <Bell size={17} color={COLORS.text} />
+            <Bell size={18} color={COLORS.text} />
             <View style={styles.notifDot} />
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Location / Assam District Picker Modal */}
-      <Modal visible={showLocationModal} animationType="slide" transparent>
+      <Modal
+        visible={showLocationModal}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowLocationModal(false)}
+      >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { paddingBottom: insets.bottom + 16 }]}>
+          <View style={[styles.modalContent, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            <View style={styles.modalHandle} />
             <View style={styles.modalHeader}>
-              <View>
+              <View style={{ flex: 1, marginRight: 12 }}>
                 <Text style={styles.modalTitle}>
                   {language === 'as' ? 'স্থান বাছক' : 'Choose Your Location'}
                 </Text>
@@ -165,6 +177,7 @@ export const Header: React.FC<HeaderProps> = ({
               <TouchableOpacity
                 style={styles.closeBtn}
                 onPress={() => setShowLocationModal(false)}
+                activeOpacity={0.7}
               >
                 <X size={20} color={COLORS.text} />
               </TouchableOpacity>
@@ -212,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Search Districts */}
             <View style={styles.searchBar}>
-              <Search size={16} color={COLORS.textSecondary} />
+              <Search size={16} color={COLORS.primary} />
               <TextInput
                 style={styles.searchInput}
                 placeholder={language === 'as' ? 'জিলাৰ নাম সন্ধান কৰক...' : 'Search Assam district...'}
@@ -241,7 +254,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <View style={styles.districtItemLeft}>
                       <MapPin
                         size={16}
-                        color={isSelected ? COLORS.primary : COLORS.textSecondary}
+                        color={isSelected ? COLORS.primary : COLORS.freshLeaf}
                       />
                       <Text
                         style={[
@@ -270,7 +283,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
+    borderBottomColor: COLORS.border,
     ...SHADOWS.sm,
   },
   topRow: {
@@ -280,57 +293,68 @@ const styles = StyleSheet.create({
   },
   titleSection: {
     flex: 1,
-    marginRight: 12,
+    marginRight: 10,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
   appName: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: '800',
     color: COLORS.primary,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
   subtitle: {
     fontSize: 12,
     color: COLORS.textSecondary,
-    marginTop: 2,
+    marginTop: 3,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
   locationButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     marginTop: 3,
+    minHeight: 26,
   },
   locationText: {
     fontSize: 12,
     color: COLORS.textSecondary,
     fontWeight: '600',
-    maxWidth: 200,
+    maxWidth: 190,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
   actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   langButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-    gap: 4,
+    backgroundColor: COLORS.softSage,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    gap: 5,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.2)',
+    borderColor: COLORS.primaryBorder,
+    minHeight: 36,
   },
   langText: {
     fontSize: 12,
     fontWeight: '700',
     color: COLORS.primary,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
-  notifBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.background,
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -339,25 +363,36 @@ const styles = StyleSheet.create({
   },
   notifDot: {
     position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: COLORS.secondary,
+    top: 7,
+    right: 7,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.gold,
+    borderWidth: 1.5,
+    borderColor: COLORS.surface,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(36, 49, 43, 0.45)',
     justifyContent: 'flex-end',
   },
   modalContent: {
     backgroundColor: COLORS.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: RADIUS.xxl,
+    borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: 20,
-    paddingTop: 20,
-    maxHeight: '80%',
+    paddingTop: 12,
+    maxHeight: '82%',
+    ...SHADOWS.lg,
+  },
+  modalHandle: {
+    width: 44,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: COLORS.border,
+    alignSelf: 'center',
+    marginBottom: 14,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -366,7 +401,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '800',
     color: COLORS.text,
   },
@@ -376,17 +411,24 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   closeBtn: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   gpsButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.softSage,
     padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: 'rgba(19, 117, 71, 0.3)',
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.primaryBorder,
     marginBottom: 16,
   },
   gpsIconCircle: {
@@ -416,21 +458,21 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: COLORS.borderLight,
+    backgroundColor: COLORS.border,
   },
   dividerText: {
     fontSize: 10,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: COLORS.textSecondary,
     letterSpacing: 0.5,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
-    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.md,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    minHeight: 46,
     gap: 8,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -438,9 +480,9 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 14,
     color: COLORS.text,
-    padding: 0,
+    paddingVertical: 8,
   },
   districtList: {
     maxHeight: 280,
@@ -450,13 +492,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
+    borderBottomColor: COLORS.border,
   },
   districtItemSelected: {
-    backgroundColor: '#F5FCF7',
-    borderRadius: 8,
+    backgroundColor: COLORS.softSage,
+    borderRadius: RADIUS.sm,
+    borderBottomColor: 'transparent',
   },
   districtItemLeft: {
     flexDirection: 'row',

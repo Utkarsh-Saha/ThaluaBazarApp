@@ -84,7 +84,7 @@ export default function AddProductScreen() {
       seller_id: sellerProfile?.id || 's1',
       seller_name: sellerProfile?.business_name || 'Pragjyotishpur Mahila SHG',
       seller_phone: '+91 94350 12345',
-      seller_type: sellerProfile?.seller_type || 'shg_member',
+      seller_type: sellerProfile?.seller_type || 'individual',
       category_id: categoryId,
       category_name_en: selectedCat?.name_en || 'Vegetables',
       category_name_as: selectedCat?.name_as || 'শাক-পাচলি',
@@ -112,7 +112,7 @@ export default function AddProductScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ flex: 1, backgroundColor: COLORS.surface }}
+      style={{ flex: 1, backgroundColor: COLORS.background }}
     >
       <View style={[styles.topHeader, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
@@ -311,6 +311,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 12,
+    backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
   },
@@ -340,7 +341,7 @@ const styles = StyleSheet.create({
   imageUploadCard: {
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
     position: 'relative',
@@ -387,7 +388,7 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   input: {
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -403,7 +404,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 18,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
     marginRight: 8,
@@ -429,7 +430,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     padding: 12,
     borderRadius: 12,
     marginVertical: 4,

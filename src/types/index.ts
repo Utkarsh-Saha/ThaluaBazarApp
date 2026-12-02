@@ -23,6 +23,7 @@ export interface User {
   village?: string;
   district?: string;
   pincode?: string;
+  avatar_url?: string;
   verified: boolean;
   created_at: string;
 }
@@ -60,6 +61,7 @@ export interface SellerProfile {
   reviews_count: number;
   delivery_radius_km: number;
   is_online: boolean;
+  avatar_url?: string;
   documents?: {
     id_proof_url?: string;
     address_proof_url?: string;

@@ -223,7 +223,7 @@ export default function SellerEarningsScreen() {
 
           {totalPending > 0 && (
             <View style={styles.pendingBadgeRow}>
-              <Clock size={12} color="#D97706" />
+              <Clock size={12} color={COLORS.gold} />
               <Text style={styles.pendingBadgeText}>
                 ₹{totalPending.toLocaleString('en-IN')}{' '}
                 {language === 'as' ? 'প্ৰক্ৰিয়াকৰণত আছে' : 'in pending run'}
@@ -273,7 +273,7 @@ export default function SellerEarningsScreen() {
           </View>
           <View style={styles.statBox}>
             <Text style={styles.statLabel}>{language === 'as' ? 'অপেক্ষাৰত' : 'In Queue'}</Text>
-            <Text style={[styles.statVal, { color: '#B45309' }]}>
+            <Text style={[styles.statVal, { color: COLORS.goldDark }]}>
               ₹{totalPending.toLocaleString('en-IN')}
             </Text>
           </View>
@@ -315,13 +315,13 @@ export default function SellerEarningsScreen() {
                         styles.historyIconBox,
                         isProcessed
                           ? { backgroundColor: COLORS.successLight }
-                          : { backgroundColor: '#FEF3C7' },
+                          : { backgroundColor: COLORS.goldLight },
                       ]}
                     >
                       {isProcessed ? (
                         <CheckCircle2 size={16} color={COLORS.success} />
                       ) : (
-                        <Clock size={16} color="#D97706" />
+                        <Clock size={16} color={COLORS.gold} />
                       )}
                     </View>
                     <View style={{ flex: 1 }}>
@@ -338,7 +338,7 @@ export default function SellerEarningsScreen() {
                           <Text
                             style={[
                               styles.statusBadgeText,
-                              isProcessed ? { color: COLORS.success } : { color: '#B45309' },
+                              isProcessed ? { color: COLORS.success } : { color: COLORS.goldDark },
                             ]}
                           >
                             {isProcessed
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.goldLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   pendingBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#B45309',
+    color: COLORS.goldDark,
   },
   bankLinkRow: {
     flexDirection: 'row',
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.successLight,
   },
   statusPending: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.goldLight,
   },
   statusBadgeText: {
     fontSize: 10,
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
   utrMono: {
     fontFamily: 'monospace',
     fontWeight: '700',
-    color: '#065f46',
+    color: COLORS.primary,
   },
   historyUpi: {
     fontSize: 10,

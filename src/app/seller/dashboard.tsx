@@ -30,6 +30,7 @@ import {
   MessageCircle,
 } from 'lucide-react-native';
 import { COLORS, SHADOWS } from '../../constants/theme';
+import { ProfileAvatarPicker } from '../../components/ProfileAvatarPicker';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useOrders } from '../../context/OrderContext';
@@ -41,7 +42,7 @@ export default function SellerDashboardScreen() {
   const { width: screenWidth } = useWindowDimensions();
   const cardWidth = Math.floor((screenWidth - 32 - 12) / 2);
   const { language, toggleLanguage, t } = useLanguage();
-  const { sellerProfile, toggleSellerOnline, switchRole } = useAuth();
+  const { user, sellerProfile, toggleSellerOnline, switchRole, updateProfileAvatar } = useAuth();
   const { sellerOrders } = useOrders();
 
   const requestedOrdersCount = sellerOrders.filter((o) => o.status === 'REQUESTED').length;
@@ -65,18 +66,26 @@ export default function SellerDashboardScreen() {
     <View style={styles.container}>
       {/* Top Header */}
       <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.greetingTitle}>
-            {language === 'as' ? 'নমস্কাৰ, ' : 'Hello, '}
-            {sellerProfile?.business_name || (language === 'as' ? 'উৎপাদক' : 'Producer')} 🌾
-          </Text>
-          <Text style={styles.sellerCode}>
-            {sellerProfile?.shg_code
-              ? `SHG Code: ${sellerProfile.shg_code}`
-              : sellerProfile?.village
-              ? `${sellerProfile.village}, ${sellerProfile.district}`
-              : (language === 'as' ? 'পঞ্জীভুক্ত বিক্ৰেতা' : 'Registered Producer')}
-          </Text>
+        <View style={styles.headerProfileRow}>
+          <ProfileAvatarPicker
+            avatarUrl={sellerProfile?.avatar_url || user?.avatar_url}
+            size={44}
+            role="seller"
+            onChangeAvatar={updateProfileAvatar}
+          />
+          <View style={styles.headerLeft}>
+            <Text style={styles.greetingTitle}>
+              {language === 'as' ? 'নমস্কাৰ, ' : 'Hello, '}
+              {sellerProfile?.business_name || (language === 'as' ? 'উৎপাদক' : 'Producer')} 🌾
+            </Text>
+            <Text style={styles.sellerCode}>
+              {sellerProfile?.shg_code
+                ? `SHG Code: ${sellerProfile.shg_code}`
+                : sellerProfile?.village
+                ? `${sellerProfile.village}, ${sellerProfile.district}`
+                : (language === 'as' ? 'পঞ্জীভুক্ত বিক্ৰেতা' : 'Registered Producer')}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.headerRight}>
@@ -201,13 +210,13 @@ export default function SellerDashboardScreen() {
                   {language === 'as' ? 'বিক্ৰেতা সদস্যপদ' : 'Producer Membership'}
                 </Text>
                 <View style={styles.subActiveBadge}>
-                  <Text style={styles.subActiveBadgeText}>Active • ₹20/mo</Text>
+                  <Text style={styles.subActiveBadgeText}>Active • ₹99 / 3 mo</Text>
                 </View>
               </View>
               <Text style={styles.subBannerSubtitle}>
                 {language === 'as'
-                  ? 'বেছিক উৎপাদক প্লেন • বৈধতা: ১০ নৱেম্বৰ ২০২৬'
-                  : 'Basic Producer Plan • Valid till 10 Nov 2026'}
+                  ? '৩ মহীয়া উৎপাদক সদস্যপদ (৯০ দিন) • বৈধতা: ১০ নৱেম্বৰ ২০২৬'
+                  : '3-Month Producer Membership (90 days) • Valid till 10 Nov 2026'}
               </Text>
             </View>
           </View>
@@ -383,7 +392,7 @@ export default function SellerDashboardScreen() {
             activeOpacity={0.8}
           >
             <View style={styles.cardTopRow}>
-              <View style={[styles.gridIconBox, { backgroundColor: '#FFF6E0' }]}>
+              <View style={[styles.gridIconBox, { backgroundColor: COLORS.goldLight }]}>
                 <Crown size={22} color={COLORS.secondary} />
               </View>
             </View>
@@ -392,7 +401,7 @@ export default function SellerDashboardScreen() {
                 {language === 'as' ? 'সদস্যপদ প্লেন' : 'Membership'}
               </Text>
               <Text style={styles.gridCardSubtitle} numberOfLines={1}>
-                {language === 'as' ? 'সদস্যপদ নবীকৰণ' : 'Active • ₹20/mo'}
+                {language === 'as' ? 'সদস্যপদ নবীকৰণ' : 'Active • ₹99 / 3 mo'}
               </Text>
             </View>
           </TouchableOpacity>
@@ -467,6 +476,13 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.borderLight,
     ...SHADOWS.sm,
   },
+  headerProfileRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginRight: 8,
+  },
   headerLeft: {
     flex: 1,
   },
@@ -538,7 +554,7 @@ const styles = StyleSheet.create({
     ...SHADOWS.sm,
   },
   onlineCard: {
-    borderColor: 'rgba(19, 117, 71, 0.3)',
+    borderColor: COLORS.primaryBorder,
   },
   offlineCard: {
     borderColor: 'rgba(239, 68, 68, 0.3)',
@@ -571,7 +587,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(198, 139, 23, 0.3)',
+    borderColor: COLORS.goldBorder,
   },
   verificationTitle: {
     fontSize: 13,
@@ -679,11 +695,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   incomingAlertCard: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.goldLight,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: COLORS.warningBorder,
     marginTop: 8,
   },
   alertHeader: {
@@ -694,12 +710,12 @@ const styles = StyleSheet.create({
   alertTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#92400E',
+    color: COLORS.goldDark,
     flex: 1,
   },
   alertDesc: {
     fontSize: 12,
-    color: '#78350F',
+    color: COLORS.text,
     marginTop: 6,
     lineHeight: 18,
   },
@@ -720,9 +736,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFDF5',
+    backgroundColor: COLORS.surface,
     borderWidth: 1.5,
-    borderColor: 'rgba(198, 139, 23, 0.35)',
+    borderColor: COLORS.goldBorder,
     borderRadius: 16,
     padding: 14,
     ...SHADOWS.sm,
@@ -737,7 +753,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FFF6E0',
+    backgroundColor: COLORS.goldLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -753,12 +769,12 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   subActiveBadge: {
-    backgroundColor: 'rgba(19, 117, 71, 0.1)',
+    backgroundColor: COLORS.softSage,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.25)',
+    borderColor: COLORS.primaryBorder,
   },
   subActiveBadgeText: {
     fontSize: 10,

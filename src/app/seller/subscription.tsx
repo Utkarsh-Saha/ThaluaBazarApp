@@ -32,9 +32,11 @@ export default function SellerSubscriptionScreen() {
   const { language } = useLanguage();
   const { sellerProfile } = useAuth();
 
-  const [selectedPlan, setSelectedPlan] = useState<'basic' | 'pro'>('basic');
+  const [selectedPlan, setSelectedPlan] = useState<'quarterly' | 'yearly'>('quarterly');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [renewing, setRenewing] = useState(false);
+
+  const selectedAmount = selectedPlan === 'quarterly' ? '99' : '499';
 
   const handleRenew = () => {
     triggerHaptic('medium');
@@ -49,9 +51,13 @@ export default function SellerSubscriptionScreen() {
       setShowPaymentModal(false);
       Alert.alert(
         language === 'as' ? 'পেকেজ নবীকৰণ সফল!' : 'Subscription Renewed!',
-        language === 'as'
-          ? 'আপোনাৰ বিক্ৰেতা পৰিকল্পনা অহা ৩০ দিনৰ বাবে বৃদ্ধি কৰা হ’ল।'
-          : 'Your seller plan has been extended for another 30 days.'
+        selectedPlan === 'quarterly'
+          ? language === 'as'
+            ? 'আপোনাৰ বিক্ৰেতা পৰিকল্পনা অহা ৯০ দিন (৩ মাহ) ৰ বাবে বৃদ্ধি কৰা হ’ল।'
+            : 'Your producer membership has been extended for 90 days (3 months).'
+          : language === 'as'
+          ? 'আপোনাৰ বাৰ্ষিক সদস্যপদ অহা ১ বছৰ (৩৬৫ দিন) ৰ বাবে সক্ৰিয় কৰা হ’ল।'
+          : 'Your yearly membership has been activated for 1 year (365 days).'
       );
     }, 1000);
   };
@@ -93,7 +99,7 @@ export default function SellerSubscriptionScreen() {
                   : (language === 'as' ? 'বৰ্তমানৰ পৰিকল্পনা' : 'Current Plan')}
               </Text>
               <Text style={styles.activePlanName}>
-                {language === 'as' ? 'বেছিক প্লেন (Basic Plan)' : 'Basic Producer Plan'}
+                {language === 'as' ? '৩ মহীয়া উৎপাদক সদস্যপদ' : '3-Month Producer Membership'}
               </Text>
             </View>
             <View style={styles.crownCircle}>
@@ -102,8 +108,10 @@ export default function SellerSubscriptionScreen() {
           </View>
 
           <View style={styles.priceRow}>
-            <Text style={styles.priceAmount}>₹20</Text>
-            <Text style={styles.pricePeriod}>/ {language === 'as' ? 'মাহেকীয়া' : 'month'}</Text>
+            <Text style={styles.priceAmount}>₹99</Text>
+            <Text style={styles.pricePeriod}>
+              / {language === 'as' ? '৩ মাহ (৯০ দিন)' : '3 months (90 days)'}
+            </Text>
           </View>
 
           <View style={styles.validityRow}>
@@ -127,24 +135,35 @@ export default function SellerSubscriptionScreen() {
 
         {/* Upgrade Plan Options */}
         <Text style={styles.sectionHeading}>
-          {language === 'as' ? 'পেকেজসমূহ বাছক' : 'Available Plans for Producers & SHGs'}
+          {language === 'as' ? 'সদস্যপদ পেকেজসমূহ বাছক' : 'Available Producer Membership Plans'}
         </Text>
 
-        {/* Plan 1: Basic */}
+        {/* Plan 1: 3-Month / 90 Days Membership */}
         <TouchableOpacity
-          style={[styles.planCard, selectedPlan === 'basic' && styles.selectedPlanCard]}
+          style={[styles.planCard, selectedPlan === 'quarterly' && styles.selectedPlanCard]}
           onPress={() => {
             triggerHaptic('light');
-            setSelectedPlan('basic');
+            setSelectedPlan('quarterly');
           }}
           activeOpacity={0.88}
         >
           <View style={styles.planCardTop}>
-            <View>
-              <Text style={styles.planTitle}>Basic Plan</Text>
-              <Text style={styles.planSub}>For individual micro-farmers & small stalls</Text>
+            <View style={{ flex: 1, marginRight: 10 }}>
+              <Text style={styles.planTitle}>
+                {language === 'as' ? '৩ মহীয়া সদস্যপদ' : '3-Month Membership'}
+              </Text>
+              <Text style={styles.planSub}>
+                {language === 'as'
+                  ? '৯০ দিনৰ বৈধতা • ব্যক্তিগত উৎপাদক আৰু স্থানীয় বিক্ৰেতাৰ বাবে'
+                  : '90 days validity • For individual producers & local sellers'}
+              </Text>
             </View>
-            <Text style={styles.cardPrice}>₹20<Text style={styles.cardPricePeriod}>/mo</Text></Text>
+            <Text style={styles.cardPrice}>
+              ₹99
+              <Text style={styles.cardPricePeriod}>
+                /{language === 'as' ? '৯০ দিন' : '90 days'}
+              </Text>
+            </Text>
           </View>
 
           <View style={styles.featureList}>
@@ -163,26 +182,39 @@ export default function SellerSubscriptionScreen() {
           </View>
         </TouchableOpacity>
 
-        {/* Plan 2: Pro SHG */}
+        {/* Plan 2: Yearly Membership */}
         <TouchableOpacity
-          style={[styles.planCard, selectedPlan === 'pro' && styles.selectedPlanCard]}
+          style={[styles.planCard, selectedPlan === 'yearly' && styles.selectedPlanCard]}
           onPress={() => {
             triggerHaptic('light');
-            setSelectedPlan('pro');
+            setSelectedPlan('yearly');
           }}
           activeOpacity={0.88}
         >
           <View style={styles.proBadge}>
             <Sparkles size={12} color="#FFFFFF" />
-            <Text style={styles.proBadgeText}>RECOMMENDED FOR SHGs</Text>
+            <Text style={styles.proBadgeText}>
+              {language === 'as' ? 'শ্ৰেষ্ঠ পেকেজ • ১ বছৰ' : 'BEST VALUE • 1 YEAR'}
+            </Text>
           </View>
 
           <View style={styles.planCardTop}>
-            <View>
-              <Text style={styles.planTitle}>Pro SHG Cluster Plan</Text>
-              <Text style={styles.planSub}>For registered Mahila SHGs & Organic Cooperatives</Text>
+            <View style={{ flex: 1, marginRight: 10 }}>
+              <Text style={styles.planTitle}>
+                {language === 'as' ? 'বাৰ্ষিক সদস্যপদ' : 'Yearly Membership'}
+              </Text>
+              <Text style={styles.planSub}>
+                {language === 'as'
+                  ? '১ বছৰৰ বৈধতা • নিৰৱচ্ছিন্ন বিক্ৰী আৰু বিশেষ সুবিধা'
+                  : '1 year validity • Best value for growing local producers'}
+              </Text>
             </View>
-            <Text style={[styles.cardPrice, { color: COLORS.secondary }]}>₹50<Text style={styles.cardPricePeriod}>/mo</Text></Text>
+            <Text style={[styles.cardPrice, { color: COLORS.secondary }]}>
+              ₹499
+              <Text style={styles.cardPricePeriod}>
+                /{language === 'as' ? 'বছৰ' : 'year'}
+              </Text>
+            </Text>
           </View>
 
           <View style={styles.featureList}>
@@ -200,7 +232,7 @@ export default function SellerSubscriptionScreen() {
             </View>
             <View style={styles.featureRow}>
               <CheckCircle size={14} color={COLORS.secondary} />
-              <Text style={styles.featureText}>Dedicated WhatsApp manager support</Text>
+              <Text style={styles.featureText}>Priority WhatsApp & phone support for 365 days</Text>
             </View>
           </View>
         </TouchableOpacity>
@@ -223,7 +255,7 @@ export default function SellerSubscriptionScreen() {
               <QrCode size={100} color={COLORS.primary} />
               <Text style={styles.qrText}>Scan via Google Pay / PhonePe / BHIM</Text>
               <Text style={styles.qrAmount}>
-                ₹{selectedPlan === 'basic' ? '20' : '50'}
+                ₹{selectedAmount}
               </Text>
             </View>
 
@@ -241,7 +273,7 @@ export default function SellerSubscriptionScreen() {
                     : 'Verifying UPI Payment...'
                   : language === 'as'
                   ? 'পৰিশোধ সম্পূৰ্ণ কৰক'
-                  : 'Confirm ₹' + (selectedPlan === 'basic' ? '20' : '50') + ' Payment'}
+                  : 'Confirm ₹' + selectedAmount + ' Payment'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -284,7 +316,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 20,
     borderWidth: 1.5,
-    borderColor: 'rgba(198, 139, 23, 0.4)',
+    borderColor: COLORS.goldBorder,
     ...SHADOWS.md,
   },
   planHeader: {
@@ -369,7 +401,7 @@ const styles = StyleSheet.create({
   },
   selectedPlanCard: {
     borderColor: COLORS.primary,
-    backgroundColor: '#F7FDF9',
+    backgroundColor: COLORS.softSage,
   },
   proBadge: {
     alignSelf: 'flex-start',

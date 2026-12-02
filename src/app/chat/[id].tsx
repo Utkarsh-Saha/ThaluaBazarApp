@@ -626,7 +626,7 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#F8FAF9',
+    backgroundColor: COLORS.background,
   },
   header: {
     backgroundColor: '#FFFFFF',

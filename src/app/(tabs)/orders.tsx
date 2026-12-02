@@ -7,12 +7,13 @@ import {
   TouchableOpacity,
   Image,
 } from 'react-native';
-import { ShoppingBag, ChevronRight, PackageCheck, Clock, Star, MessageCircle } from 'lucide-react-native';
+import { ShoppingBag, ChevronRight, PackageCheck, Clock, Star, MessageCircle, Store } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Header } from '../../components/Header';
 import { OrderTrackingStepper } from '../../components/OrderTrackingStepper';
 import { ReviewModal } from '../../components/ReviewModal';
+import { EmptyState } from '../../components/ui';
 import { COLORS, SHADOWS } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useOrders } from '../../context/OrderContext';
@@ -168,7 +169,7 @@ export default function OrdersScreen() {
                         styles.statusTag,
                         {
                           marginLeft: 6,
-                          backgroundColor: item.payment_status === 'paid' ? '#ECFDF5' : '#FFFBEB',
+                          backgroundColor: item.payment_status === 'paid' ? COLORS.successLight : COLORS.goldLight,
                         },
                       ]}
                     >
@@ -176,14 +177,17 @@ export default function OrdersScreen() {
                         style={{
                           fontSize: 10,
                           fontWeight: '700',
-                          color: item.payment_status === 'paid' ? '#047857' : '#B45309',
+                          color: item.payment_status === 'paid' ? COLORS.primary : COLORS.goldDark,
                         }}
                       >
                         {item.payment_status === 'paid' ? 'PAID' : 'COD'}
                       </Text>
                     </View>
                   </View>
-                  <Text style={styles.sellerName}>🌱 {item.seller_name}</Text>
+                  <View style={styles.sellerRow}>
+                    <Store size={12} color={COLORS.freshLeaf} />
+                    <Text style={styles.sellerName}>{item.seller_name}</Text>
+                  </View>
                   <Text style={styles.dateText}>
                     {new Date(item.created_at).toLocaleDateString('en-IN', {
                       day: 'numeric',
@@ -275,7 +279,7 @@ export default function OrdersScreen() {
                   <View style={styles.reviewActionContainer}>
                     {reviewedOrders[item.id] ? (
                       <View style={styles.reviewedBadge}>
-                        <Star size={13} color="#D97706" fill="#F59E0B" />
+                        <Star size={13} color={COLORS.gold} fill={COLORS.gold} />
                         <Text style={styles.reviewedText}>
                           {language === 'as' ? 'ৰেটিং দিয়া হ’ল' : 'Reviewed'} ({reviewedOrders[item.id].rating}★)
                         </Text>
@@ -289,7 +293,7 @@ export default function OrdersScreen() {
                         }}
                         activeOpacity={0.8}
                       >
-                        <Star size={14} color="#D97706" fill="#F59E0B" />
+                        <Star size={14} color={COLORS.gold} fill={COLORS.gold} />
                         <Text style={styles.rateBtnText}>
                           {language === 'as' ? 'ৰেটিং দিয়ক' : 'Rate Order'}
                         </Text>
@@ -302,12 +306,17 @@ export default function OrdersScreen() {
           );
         }}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <ShoppingBag size={42} color={COLORS.textMuted} />
-            <Text style={styles.emptyTitle}>
-              {language === 'as' ? 'কোনো অৰ্ডাৰ পোৱা নগ’ল' : 'No orders found'}
-            </Text>
-          </View>
+          <EmptyState
+            icon={<ShoppingBag size={32} color={COLORS.primary} />}
+            title={language === 'as' ? 'কোনো অৰ্ডাৰ পোৱা নগ’ল' : 'No orders found'}
+            subtitle={
+              language === 'as'
+                ? 'ওচৰৰ উৎপাদক আৰু আত্মসহায়ক গোটৰ পৰা সতেজ সামগ্ৰী অৰ্ডাৰ কৰক।'
+                : 'Explore fresh local produce from nearby farms and village SHGs to place your first order.'
+            }
+            ctaLabel={language === 'as' ? 'সামগ্ৰী চাওক' : 'Explore Products'}
+            onCtaPress={() => router.push('/(tabs)/explore')}
+          />
         }
       />
 
@@ -408,11 +417,16 @@ const styles = StyleSheet.create({
   statusTextCompleted: {
     color: COLORS.success,
   },
+  sellerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 4,
+  },
   sellerName: {
     fontSize: 12,
     color: COLORS.primary,
     fontWeight: '600',
-    marginTop: 4,
   },
   dateText: {
     fontSize: 11,
@@ -512,14 +526,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.softSage,
     borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderColor: COLORS.successBorder,
   },
   chatProducerBtnText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.primaryDark,
+    color: COLORS.primary,
   },
   reviewActionContainer: {
     flexDirection: 'row',
@@ -532,14 +546,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.goldLight,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: COLORS.warningBorder,
   },
   rateBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#B45309',
+    color: COLORS.goldDark,
   },
   reviewedBadge: {
     flexDirection: 'row',
@@ -548,13 +562,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: COLORS.successLight,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: COLORS.successBorder,
   },
   reviewedText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#047857',
+    color: COLORS.primary,
   },
 });

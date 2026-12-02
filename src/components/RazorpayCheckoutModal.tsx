@@ -179,7 +179,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
           {/* Sandbox Developer Badge if Mock/Placeholder */}
           {isMock && (
             <View style={styles.mockBanner}>
-              <AlertCircle size={14} color="#D97706" />
+              <AlertCircle size={14} color={COLORS.gold} />
               <Text style={styles.mockBannerText}>
                 {language === 'as'
                   ? 'টেষ্ট ম’ড সক্ৰিয় • কোনো প্ৰকৃত ধন কৰ্তন নহয়'
@@ -502,18 +502,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.goldLight,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 10,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: COLORS.warningBorder,
   },
   mockBannerText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#B45309',
+    color: COLORS.goldDark,
     flex: 1,
   },
   tabsRow: {

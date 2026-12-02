@@ -379,7 +379,7 @@ export default function BuyerRegisterScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ flex: 1, backgroundColor: COLORS.surface }}
+      style={{ flex: 1, backgroundColor: COLORS.background }}
     >
       <ScrollView
         contentContainerStyle={[
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -812,7 +812,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -868,12 +868,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: COLORS.successLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: COLORS.successBorder,
   },
   verifiedBadgeText: {
     fontSize: 12,
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginTop: 16,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.25)',
+    borderColor: COLORS.primaryBorder,
   },
   locationBtnText: {
     fontSize: 12,

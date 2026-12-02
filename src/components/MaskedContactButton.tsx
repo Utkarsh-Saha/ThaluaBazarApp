@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Phone, Lock, Unlock, MessageCircle, Mic } from 'lucide-react-native';
+import { Phone, Lock, Unlock, MessageCircle, Mic, ShieldCheck } from 'lucide-react-native';
 import { COLORS } from '../constants/theme';
 import { useLanguage } from '../context/LanguageContext';
 import { useListings } from '../context/ListingsContext';
@@ -151,9 +151,12 @@ export const MaskedContactButton: React.FC<MaskedContactButtonProps> = ({
               </Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.privacyNote}>
-            🔒 {language === 'as' ? 'নিৰাপত্তা আৰু গোপনীয়তা সংৰক্ষিত' : 'Privacy protected & audit-logged'}
-          </Text>
+          <View style={styles.privacyRow}>
+            <ShieldCheck size={12} color={COLORS.freshLeaf} />
+            <Text style={styles.privacyNote}>
+              {language === 'as' ? 'নিৰাপত্তা আৰু গোপনীয়তা সংৰক্ষিত' : 'Privacy protected & audit-logged'}
+            </Text>
+          </View>
         </View>
       )}
     </View>
@@ -192,9 +195,9 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   whatsappActionBtn: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: COLORS.softSage,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: COLORS.successBorder,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -204,7 +207,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   whatsappActionBtnText: {
-    color: '#16A34A',
+    color: COLORS.freshLeaf,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -212,11 +215,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: COLORS.softSage,
     borderRadius: 10,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderColor: COLORS.successBorder,
   },
   phoneInfo: {
     flex: 1,
@@ -289,10 +292,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
+  privacyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    marginTop: 8,
+  },
   privacyNote: {
     fontSize: 10,
     color: COLORS.textMuted,
-    marginTop: 6,
-    textAlign: 'center',
   },
 });

@@ -20,6 +20,7 @@ import {
   ShoppingBag,
 } from 'lucide-react-native';
 import { COLORS, SHADOWS } from '../../constants/theme';
+import { EmptyState } from '../../components/ui';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { triggerHaptic } from '../../lib/haptics';
@@ -185,28 +186,17 @@ export default function MessagesInboxScreen() {
             />
           }
           ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <View style={styles.emptyIconCircle}>
-                <MessageCircle size={36} color={COLORS.primary} />
-              </View>
-              <Text style={styles.emptyTitle}>
-                {language === 'as' ? 'কোনো বাৰ্তালাপ নাই' : 'No Messages Yet'}
-              </Text>
-              <Text style={styles.emptyDesc}>
-                {language === 'as'
+            <EmptyState
+              icon={<MessageCircle size={32} color={COLORS.primary} />}
+              title={language === 'as' ? 'কোনো বাৰ্তালাপ নাই' : 'No Messages Yet'}
+              subtitle={
+                language === 'as'
                   ? 'উৎপাদকৰ সৈতে পোনপটীয়া যোগাযোগ কৰিবলৈ যিকোনো ফচলৰ পৃষ্ঠাৰ "চাট / ভইচ নোট" বাটনত টিপক।'
-                  : 'Chat directly with local SHG producers and village farmers from any product page.'}
-              </Text>
-              <TouchableOpacity
-                style={styles.exploreBtn}
-                onPress={() => router.push('/(tabs)/explore')}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.exploreBtnText}>
-                  {language === 'as' ? 'ফচল চাওক' : 'Explore Fresh Produce'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+                  : 'Chat directly with local SHG producers and village farmers from any product page.'
+              }
+              ctaLabel={language === 'as' ? 'ফচল চাওক' : 'Explore Fresh Produce'}
+              onCtaPress={() => router.push('/(tabs)/explore')}
+            />
           }
         />
       )}
@@ -217,7 +207,7 @@ export default function MessagesInboxScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#F8FAF9',
+    backgroundColor: COLORS.background,
   },
   header: {
     backgroundColor: '#FFFFFF',

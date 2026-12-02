@@ -44,6 +44,7 @@ alter table if exists public.users add column if not exists village text;
 alter table if exists public.users add column if not exists district text;
 alter table if exists public.users add column if not exists verified boolean default false;
 alter table if exists public.users add column if not exists expo_push_token text;
+alter table if exists public.users add column if not exists avatar_url text;
 alter table if exists public.users add column if not exists created_at timestamp with time zone default timezone('utc'::text, now());
 
 -- 2. SELLER PROFILES TABLE
@@ -85,6 +86,7 @@ alter table if exists public.seller_profiles add column if not exists rating num
 alter table if exists public.seller_profiles add column if not exists reviews_count integer default 0;
 alter table if exists public.seller_profiles add column if not exists delivery_radius_km integer default 15;
 alter table if exists public.seller_profiles add column if not exists is_online boolean default true;
+alter table if exists public.seller_profiles add column if not exists avatar_url text;
 alter table if exists public.seller_profiles add column if not exists id_proof_url text;
 alter table if exists public.seller_profiles add column if not exists address_proof_url text;
 alter table if exists public.seller_profiles add column if not exists shg_cert_url text;

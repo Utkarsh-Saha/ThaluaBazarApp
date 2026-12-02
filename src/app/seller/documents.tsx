@@ -14,7 +14,6 @@ import {
   Upload,
   CheckCircle,
   FileText,
-  Building2,
   ShieldCheck,
   CreditCard,
 } from 'lucide-react-native';
@@ -33,13 +32,12 @@ export default function SellerDocumentsScreen() {
 
   const [idUrl, setIdUrl] = useState<string>('');
   const [addressUrl, setAddressUrl] = useState<string>('');
-  const [shgCertUrl, setShgCertUrl] = useState<string>('');
   const [bankUrl, setBankUrl] = useState<string>('');
   
   const [uploadingDoc, setUploadingDoc] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handlePickDocument = async (docKey: 'id' | 'address' | 'shg' | 'bank') => {
+  const handlePickDocument = async (docKey: 'id' | 'address' | 'bank') => {
     triggerHaptic('light');
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -53,7 +51,6 @@ export default function SellerDocumentsScreen() {
         const uploaded = await uploadToSupabaseStorage('seller-documents', result.assets[0].uri, docKey);
         if (docKey === 'id') setIdUrl(uploaded);
         if (docKey === 'address') setAddressUrl(uploaded);
-        if (docKey === 'shg') setShgCertUrl(uploaded);
         if (docKey === 'bank') setBankUrl(uploaded);
         setUploadingDoc(null);
       }
@@ -69,7 +66,6 @@ export default function SellerDocumentsScreen() {
     await uploadSellerDocuments({
       id_proof_url: idUrl,
       address_proof_url: addressUrl,
-      shg_cert_url: shgCertUrl,
       bank_proof_url: bankUrl,
     });
     setIsSubmitting(false);
@@ -77,7 +73,7 @@ export default function SellerDocumentsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.surface }}>
+    <View style={{ flex: 1, backgroundColor: COLORS.background }}>
       <View style={[styles.topHeader, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
           style={styles.backBtn}
@@ -116,7 +112,7 @@ export default function SellerDocumentsScreen() {
         <Text style={styles.formSubtitle}>
           {language === 'as'
             ? 'প্ৰমাণিত বিক্ৰেতা বেজ লাভ কৰিবলৈ চৰকাৰী নথিপত্ৰ আপলোড কৰক'
-            : 'Upload valid KYC and SHG documents for verified producer badge.'}
+            : 'Upload valid KYC documents for verified producer badge.'}
         </Text>
 
         {/* Document 1: ID Proof */}
@@ -179,37 +175,7 @@ export default function SellerDocumentsScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Document 3: SHG Certificate */}
-        <View style={styles.docCard}>
-          <View style={styles.docLeft}>
-            <View style={styles.docIconBox}>
-              <Building2 size={20} color={COLORS.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.docName}>{t('shgCert')}</Text>
-              <Text style={styles.docHint}>NRLM / ASRLM Certificate or Registration</Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            style={[styles.uploadBtn, !!shgCertUrl && styles.uploadedBtn]}
-            onPress={() => handlePickDocument('shg')}
-            disabled={uploadingDoc === 'shg'}
-          >
-            {uploadingDoc === 'shg' ? (
-              <ActivityIndicator size="small" color={COLORS.primary} />
-            ) : shgCertUrl ? (
-              <Text style={styles.uploadedText}>{t('uploaded')}</Text>
-            ) : (
-              <>
-                <Upload size={14} color={COLORS.primary} />
-                <Text style={styles.uploadText}>{t('upload')}</Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        {/* Document 4: Bank Proof */}
+        {/* Document 3: Bank Proof */}
         <View style={styles.docCard}>
           <View style={styles.docLeft}>
             <View style={styles.docIconBox}>
@@ -264,6 +230,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 12,
+    backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
   },
@@ -339,7 +306,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     borderRadius: 14,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
@@ -377,7 +344,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.2)',
+    borderColor: COLORS.primaryBorder,
   },
   uploadedBtn: {
     backgroundColor: COLORS.successLight,

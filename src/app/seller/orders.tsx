@@ -186,14 +186,14 @@ export default function SellerOrdersScreen() {
                     styles.statusBadge,
                     {
                       marginTop: 4,
-                      backgroundColor: item.payment_status === 'paid' ? '#ECFDF5' : '#FFFBEB',
+                      backgroundColor: item.payment_status === 'paid' ? COLORS.successLight : COLORS.goldLight,
                     }
                   ]}>
                     <Text style={[
                       styles.statusBadgeText,
                       {
                         fontSize: 9,
-                        color: item.payment_status === 'paid' ? '#047857' : '#B45309',
+                        color: item.payment_status === 'paid' ? COLORS.primary : COLORS.goldDark,
                       }
                     ]}>
                       {item.payment_status === 'paid' ? 'PAID (ONLINE)' : 'COD (COLLECT CASH)'}

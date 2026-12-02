@@ -400,8 +400,8 @@ export default function SellerAnalyticsScreen() {
 
         <View style={styles.statsRow}>
           <View style={styles.statBox}>
-            <View style={[styles.statIconCircle, { backgroundColor: '#ECFDF5' }]}>
-              <ShoppingBag size={18} color="#059669" />
+            <View style={[styles.statIconCircle, { backgroundColor: COLORS.successLight }]}>
+              <ShoppingBag size={18} color={COLORS.primary} />
             </View>
             <Text style={styles.statNumber}>{metrics.totalOrdersCount}</Text>
             <Text style={styles.statLabel}>
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: COLORS.successBorder,
   },
   barFillPeak: {
     backgroundColor: COLORS.primary,
@@ -696,10 +696,10 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   rankBadgeGold: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.goldLight,
   },
   rankBadgeSilver: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: COLORS.borderLight,
   },
   rankNum: {
     fontSize: 12,
@@ -707,7 +707,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   rankNumHighlight: {
-    color: '#D97706',
+    color: COLORS.goldDark,
   },
   topItemTitle: {
     fontSize: 13,

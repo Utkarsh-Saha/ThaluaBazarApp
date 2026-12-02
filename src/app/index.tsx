@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } fr
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ShoppingBag, Store, Globe, ArrowRight, Sparkles } from 'lucide-react-native';
-import { COLORS, SHADOWS } from '../constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '../constants/theme';
+import { JaapiLogoMark, GamusaDivider } from '../components/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { triggerHaptic } from '../lib/haptics';
@@ -43,6 +44,7 @@ export default function WelcomeScreen() {
       {/* Top Header with Language Switch */}
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
+          <JaapiLogoMark size={26} />
           <Text style={styles.brandName}>
             {language === 'as' ? 'থলুৱা বজাৰ' : 'Thaluwa Bazar'}
           </Text>
@@ -66,14 +68,22 @@ export default function WelcomeScreen() {
       {/* Hero Content */}
       <View style={styles.heroSection}>
         <View style={styles.heroBadge}>
-          <Sparkles size={14} color={COLORS.secondary} />
+          <Sparkles size={14} color={COLORS.goldDark} />
           <Text style={styles.heroBadgeText}>
             {language === 'as' ? 'অসমৰ প্ৰথম স্থানীয় বজাৰ' : "Assam's Hyperlocal Market"}
           </Text>
         </View>
 
         <Text style={styles.welcomeTitle}>{t('welcomeTitle')}</Text>
+        <Text style={styles.brandPromise}>
+          {language === 'as'
+            ? 'আপোনাৰ স্থানীয় বজাৰ। আপোনাৰ স্থানীয় মানুহ। আপোনাৰ স্থানীয় অৰ্থনীতি।'
+            : 'Your local market. Your local people. Your local economy.'}
+        </Text>
         <Text style={styles.welcomeSubtitle}>{t('welcomeSubtitle')}</Text>
+        <View style={styles.gamusaWrap}>
+          <GamusaDivider width={120} />
+        </View>
       </View>
 
       {/* Two Choice Cards (BUY vs SELL) */}
@@ -129,7 +139,7 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.background,
     paddingHorizontal: 20,
     justifyContent: 'space-between',
   },
@@ -142,23 +152,25 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
   },
   brandName: {
     fontSize: 22,
     fontWeight: '900',
     color: COLORS.primary,
     letterSpacing: -0.5,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
   langBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.softSage,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.2)',
+    borderColor: COLORS.primaryBorder,
   },
   langText: {
     fontSize: 12,
@@ -167,35 +179,49 @@ const styles = StyleSheet.create({
   },
   heroSection: {
     marginTop: 20,
-    marginBottom: 20,
+    marginBottom: 16,
   },
   heroBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.secondaryLight,
+    backgroundColor: COLORS.goldLight,
+    borderWidth: 1,
+    borderColor: COLORS.warningBorder,
     alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginBottom: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+    marginBottom: 14,
   },
   heroBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.secondary,
+    color: COLORS.goldDark,
   },
   welcomeTitle: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: '800',
     color: COLORS.text,
     letterSpacing: -0.5,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
+  },
+  brandPromise: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginTop: 8,
+    lineHeight: 20,
   },
   welcomeSubtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: COLORS.textSecondary,
     marginTop: 6,
-    lineHeight: 22,
+    lineHeight: 21,
+  },
+  gamusaWrap: {
+    marginTop: 16,
+    alignItems: 'flex-start',
   },
   cardsContainer: {
     gap: 16,
@@ -205,17 +231,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 20,
-    borderRadius: 20,
+    borderRadius: RADIUS.xl,
     borderWidth: 1.5,
     ...SHADOWS.md,
   },
   buyCard: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(19, 117, 71, 0.25)',
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.primaryBorder,
   },
   sellCard: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(198, 139, 23, 0.25)',
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.goldBorder,
   },
   iconCircle: {
     width: 60,

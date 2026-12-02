@@ -64,11 +64,6 @@ export default function SellerVerificationScreen() {
 
           <View style={styles.checkItem}>
             <CheckCircle2 size={16} color={COLORS.success} />
-            <Text style={styles.checkText}>SHG / Enterprise Code Registered</Text>
-          </View>
-
-          <View style={styles.checkItem}>
-            <CheckCircle2 size={16} color={COLORS.success} />
             <Text style={styles.checkText}>Bank / Direct UPI Link Active</Text>
           </View>
 
@@ -104,7 +99,7 @@ export default function SellerVerificationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.background,
     paddingHorizontal: 24,
     justifyContent: 'space-between',
   },
@@ -137,7 +132,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: 18,
     padding: 18,
     borderWidth: 1,

@@ -38,6 +38,7 @@ interface AuthContextType {
   verifyOtp: (phone: string, otp: string) => Promise<VerifyOtpResult>;
   registerBuyer: (data: BuyerRegistrationData) => Promise<{ success: boolean; error?: string }>;
   updateBuyerProfile: (updates: Partial<User>) => Promise<boolean>;
+  updateProfileAvatar: (avatarUrl: string | null) => Promise<boolean>;
   registerSeller: (data: {
     business_name: string;
     seller_type: SellerType;
@@ -62,6 +63,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const USER_STORAGE_KEY = '@thaluwa_user';
 const SELLER_STORAGE_KEY = '@thaluwa_seller';
+const getAvatarCacheKey = (userId: string) => `@thaluwa_avatar_${userId}`;
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -97,6 +99,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setSellerProfile(null);
           setToken(null);
         } else {
+          if (!parsed.avatar_url && parsed.id) {
+            const cachedAvatar = await AsyncStorage.getItem(getAvatarCacheKey(parsed.id));
+            if (cachedAvatar) parsed.avatar_url = cachedAvatar;
+          }
           setUser(parsed);
           setRole(parsed.role || 'buyer');
         }
@@ -104,7 +110,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(null);
       }
       if (storedSeller) {
-        setSellerProfile(JSON.parse(storedSeller));
+        const parsedSeller = JSON.parse(storedSeller);
+        if (!parsedSeller.avatar_url && parsedSeller.user_id) {
+          const cachedAvatar = await AsyncStorage.getItem(getAvatarCacheKey(parsedSeller.user_id));
+          if (cachedAvatar) parsedSeller.avatar_url = cachedAvatar;
+        }
+        setSellerProfile(parsedSeller);
       }
       if (storedToken) {
         setToken(storedToken);
@@ -190,12 +201,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         if (dbUser) {
+          if (!dbUser.avatar_url && dbUser.id) {
+            const cachedAvatar = await AsyncStorage.getItem(getAvatarCacheKey(dbUser.id));
+            if (cachedAvatar) dbUser.avatar_url = cachedAvatar;
+          }
           setUser(dbUser);
           setRole(dbUser.role || 'buyer');
           await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(dbUser));
         }
 
         if (dbSeller) {
+          if (!dbSeller.avatar_url && (dbSeller.user_id || dbUser?.id)) {
+            const cachedAvatar = await AsyncStorage.getItem(
+              getAvatarCacheKey(dbSeller.user_id || dbUser!.id)
+            );
+            if (cachedAvatar) dbSeller.avatar_url = cachedAvatar;
+          }
           setSellerProfile(dbSeller);
           await AsyncStorage.setItem(SELLER_STORAGE_KEY, JSON.stringify(dbSeller));
         }
@@ -296,6 +317,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     } catch (e) {
       console.log('[AuthContext] sync profile offline:', e);
+    }
+    return true;
+  };
+
+  /**
+   * Upload, change, or remove profile picture for both buyer & seller profiles
+   */
+  const updateProfileAvatar = async (avatarUrl: string | null): Promise<boolean> => {
+    if (!user) return false;
+    const nextAvatar = avatarUrl || undefined;
+    const updatedUser: User = { ...user, avatar_url: nextAvatar };
+    setUser(updatedUser);
+    await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updatedUser));
+
+    if (nextAvatar) {
+      await AsyncStorage.setItem(getAvatarCacheKey(user.id), nextAvatar);
+    } else {
+      await AsyncStorage.removeItem(getAvatarCacheKey(user.id));
+    }
+
+    if (sellerProfile) {
+      const updatedSeller: SellerProfile = { ...sellerProfile, avatar_url: nextAvatar };
+      setSellerProfile(updatedSeller);
+      await AsyncStorage.setItem(SELLER_STORAGE_KEY, JSON.stringify(updatedSeller));
+    }
+
+    try {
+      await apiRequest('/auth/sync', {
+        method: 'POST',
+        body: JSON.stringify({
+          phone: user.phone,
+          avatar_url: avatarUrl,
+        }),
+      });
+    } catch (e) {
+      console.log('[AuthContext] sync avatar offline:', e);
     }
     return true;
   };
@@ -441,8 +498,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (user?.id) {
       const res = await apiRequest<{ success: boolean; user: User }>(`/auth/profile/${user.id}`);
       if (res.success && res.data?.user) {
-        setUser(res.data.user);
-        await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.data.user));
+        const fetchedUser = res.data.user;
+        if (!fetchedUser.avatar_url) {
+          const cachedAvatar = await AsyncStorage.getItem(getAvatarCacheKey(fetchedUser.id));
+          if (cachedAvatar) fetchedUser.avatar_url = cachedAvatar;
+        }
+        setUser(fetchedUser);
+        await AsyncStorage.setItem(USER_STORAGE_KEY, JSON.stringify(fetchedUser));
       }
     }
   };
@@ -482,6 +544,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         verifyOtp,
         registerBuyer,
         updateBuyerProfile,
+        updateProfileAvatar,
         registerSeller,
         uploadSellerDocuments,
         toggleSellerOnline,

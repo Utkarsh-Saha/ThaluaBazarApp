@@ -537,8 +537,8 @@ const styles = StyleSheet.create({
     ...SHADOWS.sm,
   },
   defaultCard: {
-    borderColor: 'rgba(19, 117, 71, 0.4)',
-    backgroundColor: '#F9FDFB',
+    borderColor: COLORS.primaryBorder,
+    backgroundColor: COLORS.softSage,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.25)',
+    borderColor: COLORS.primaryBorder,
     marginVertical: 10,
   },
   gpsAutoFillText: {

@@ -8,8 +8,9 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Trash2, Plus, Minus, ShoppingBag, ShieldCheck, ArrowRight, Truck, Store } from 'lucide-react-native';
+import { Trash2, Plus, Minus, ShieldCheck, ArrowRight, Truck, Store } from 'lucide-react-native';
 import { Header } from '../../components/Header';
+import { EmptyState } from '../../components/ui';
 import { COLORS, SHADOWS } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
@@ -39,23 +40,19 @@ export default function CartScreen() {
     return (
       <View style={styles.container}>
         <Header subtitle={t('myCart')} />
-        <View style={styles.emptyContainer}>
-          <View style={styles.emptyIconCircle}>
-            <ShoppingBag size={48} color={COLORS.primary} />
-          </View>
-          <Text style={styles.emptyTitle}>{t('emptyCart')}</Text>
-          <Text style={styles.emptySubtitle}>
-            {language === 'as'
-              ? 'আপোনাৰ ওচৰৰ থলুৱা উৎপাদকসকলৰ সতেজ সামগ্ৰী অন্বেষণ কৰক'
-              : 'Discover fresh authentic local produce from verified rural producers'}
-          </Text>
-          <TouchableOpacity
-            style={styles.startShopBtn}
-            onPress={() => router.push('/(tabs)/explore')}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.startShopBtnText}>{t('startShopping')}</Text>
-          </TouchableOpacity>
+        <View style={styles.emptyWrapper}>
+          <EmptyState
+            illustration="market"
+            showGamusaAccent
+            title={t('emptyCart')}
+            subtitle={
+              language === 'as'
+                ? 'আপোনাৰ ওচৰৰ থলুৱা উৎপাদকসকলৰ সতেজ সামগ্ৰী অন্বেষণ কৰক'
+                : 'Discover fresh authentic local produce from verified rural producers'
+            }
+            ctaLabel={t('startShopping')}
+            onCtaPress={() => router.push('/(tabs)/explore')}
+          />
         </View>
       </View>
     );
@@ -155,7 +152,12 @@ export default function CartScreen() {
                   </TouchableOpacity>
                 </View>
 
-                <Text style={styles.itemSeller}>🌱 {item.listing.seller_name}</Text>
+                <View style={styles.itemSellerRow}>
+                  <Store size={12} color={COLORS.freshLeaf} />
+                  <Text style={styles.itemSeller} numberOfLines={1}>
+                    {item.listing.seller_name}
+                  </Text>
+                </View>
 
                 <View style={styles.itemBottomRow}>
                   <Text style={styles.itemPrice}>
@@ -319,11 +321,17 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 6,
   },
+  itemSellerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
   itemSeller: {
     fontSize: 11,
     color: COLORS.primary,
     fontWeight: '600',
-    marginTop: 2,
+    flex: 1,
   },
   itemBottomRow: {
     flexDirection: 'row',
@@ -469,43 +477,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
   },
-  emptyContainer: {
+  emptyWrapper: {
     flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-  },
-  emptyIconCircle: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: COLORS.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: COLORS.text,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    marginTop: 6,
-    lineHeight: 20,
-  },
-  startShopBtn: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 14,
-    marginTop: 20,
-  },
-  startShopBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '800',
   },
 });

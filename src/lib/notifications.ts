@@ -4,6 +4,7 @@ import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
+import { COLORS } from '../constants/theme';
 
 // Configure foreground notification banner behavior
 Notifications.setNotificationHandler({
@@ -28,7 +29,7 @@ export async function registerForPushNotificationsAsync(userId?: string): Promis
           name: 'Thaluwa Bazar Orders & Market Alerts',
           importance: AndroidImportance.MAX,
           vibrationPattern: [0, 250, 250, 250],
-          lightColor: '#137547',
+          lightColor: COLORS.primary,
           enableVibrate: true,
         });
       } catch (channelErr) {

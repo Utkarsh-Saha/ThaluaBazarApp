@@ -14,11 +14,11 @@ import {
   Heart,
   ShoppingCart,
   Trash2,
-  Sparkles,
   MapPin,
   Star,
 } from 'lucide-react-native';
 import { COLORS, SHADOWS } from '../constants/theme';
+import { EmptyState } from '../components/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { useListings } from '../context/ListingsContext';
 import { useCart } from '../context/CartContext';
@@ -74,29 +74,17 @@ export default function WishlistScreen() {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <View style={styles.emptyIconCircle}>
-              <Heart size={44} color={COLORS.textMuted} />
-            </View>
-            <Text style={styles.emptyTitle}>
-              {language === 'as' ? 'আপোনাৰ প্ৰিয় তালিকা খালী' : 'Your Wishlist is Empty'}
-            </Text>
-            <Text style={styles.emptySubtitle}>
-              {language === 'as'
+          <EmptyState
+            icon={<Heart size={32} color={COLORS.primary} />}
+            title={language === 'as' ? 'আপোনাৰ প্ৰিয় তালিকা খালী' : 'Your Wishlist is Empty'}
+            subtitle={
+              language === 'as'
                 ? 'বজাৰ অন্বেষণ কৰক আৰু মনপচন্দ সামগ্ৰী সংৰক্ষণ কৰক'
-                : 'Explore local products from nearby Assam farmers & SHGs and save your favorites here'}
-            </Text>
-            <TouchableOpacity
-              style={styles.exploreBtn}
-              onPress={() => router.push('/(tabs)/explore')}
-              activeOpacity={0.8}
-            >
-              <Sparkles size={16} color="#FFFFFF" />
-              <Text style={styles.exploreBtnText}>
-                {language === 'as' ? 'সামগ্ৰী চাওক' : 'Explore Market'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+                : 'Explore local products from nearby Assam farmers & SHGs and save your favorites here'
+            }
+            ctaLabel={language === 'as' ? 'সামগ্ৰী চাওক' : 'Explore Market'}
+            onCtaPress={() => router.push('/(tabs)/explore')}
+          />
         }
         renderItem={({ item }) => {
           const title = language === 'as' ? item.title_as : item.title_en;

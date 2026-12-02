@@ -9,8 +9,22 @@ import {
   Switch,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X, Check, RotateCcw, Sparkles, SlidersHorizontal, ArrowUpDown } from 'lucide-react-native';
-import { COLORS, SHADOWS } from '../constants/theme';
+import {
+  X,
+  Check,
+  RotateCcw,
+  Sparkles,
+  SlidersHorizontal,
+  ArrowUpDown,
+  MapPin,
+  ArrowUpNarrowWide,
+  ArrowDownWideNarrow,
+  Star,
+  Sprout,
+  Leaf,
+  Package,
+} from 'lucide-react-native';
+import { COLORS, RADIUS, SHADOWS } from '../constants/theme';
 import { useLanguage } from '../context/LanguageContext';
 import { useListings, SortOption, FilterOptions } from '../context/ListingsContext';
 import { triggerHaptic } from '../lib/haptics';
@@ -28,12 +42,12 @@ const PRICE_PRESETS: { label: string; labelAs: string; value: number | null }[] 
   { label: 'Under ₹500', labelAs: '₹৫০০ ৰ তলত', value: 500 },
 ];
 
-const SORT_OPTIONS: { id: SortOption; label: string; labelAs: string; icon: string }[] = [
-  { id: 'distance', label: 'Nearest First', labelAs: 'ওচৰৰ পৰা (GPS)', icon: '📍' },
-  { id: 'price_asc', label: 'Price: Low to High', labelAs: 'কম মূল্যৰ পৰা', icon: '💰' },
-  { id: 'price_desc', label: 'Price: High to Low', labelAs: 'বেছি মূল্যৰ পৰা', icon: '💎' },
-  { id: 'rating', label: 'Top Rated', labelAs: 'সৰ্বাধিক নম্বৰপ্ৰাপ্ত', icon: '⭐' },
-  { id: 'newest', label: 'Fresh Harvest', labelAs: 'সদ্য চপোৱা সামগ্ৰী', icon: '🌾' },
+const SORT_OPTIONS: { id: SortOption; label: string; labelAs: string; Icon: any }[] = [
+  { id: 'distance', label: 'Nearest First', labelAs: 'ওচৰৰ পৰা (GPS)', Icon: MapPin },
+  { id: 'price_asc', label: 'Price: Low to High', labelAs: 'কম মূল্যৰ পৰা', Icon: ArrowUpNarrowWide },
+  { id: 'price_desc', label: 'Price: High to Low', labelAs: 'বেছি মূল্যৰ পৰা', Icon: ArrowDownWideNarrow },
+  { id: 'rating', label: 'Top Rated', labelAs: 'সৰ্বাধিক নম্বৰপ্ৰাপ্ত', Icon: Star },
+  { id: 'newest', label: 'Fresh Harvest', labelAs: 'সদ্য চপোৱা সামগ্ৰী', Icon: Sprout },
 ];
 
 export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) => {
@@ -115,6 +129,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) =>
               <View style={styles.chipsWrap}>
                 {SORT_OPTIONS.map((opt) => {
                   const isSelected = draftFilters.sortBy === opt.id;
+                  const OptIcon = opt.Icon;
                   return (
                     <TouchableOpacity
                       key={opt.id}
@@ -125,7 +140,11 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) =>
                       }}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.chipIcon}>{opt.icon}</Text>
+                      <OptIcon
+                        size={14}
+                        color={isSelected ? COLORS.primary : COLORS.freshLeaf}
+                        style={{ marginRight: 6 }}
+                      />
                       <Text
                         style={[styles.sortChipText, isSelected && styles.sortChipTextActive]}
                       >
@@ -147,7 +166,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) =>
               {/* Organic toggle card */}
               <View style={styles.toggleCard}>
                 <View style={styles.toggleCardLeft}>
-                  <Text style={styles.toggleCardIcon}>🌱</Text>
+                  <View style={styles.toggleIconBox}>
+                    <Leaf size={18} color={COLORS.primary} />
+                  </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.toggleTitle}>
                       {language === 'as' ? 'কেৱল জৈৱিক প্ৰমাণিত' : 'Organic & Jaivik Only'}
@@ -165,15 +186,17 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) =>
                     triggerHaptic('light');
                     setDraftFilters((prev) => ({ ...prev, organicOnly: val }));
                   }}
-                  trackColor={{ false: COLORS.border, true: COLORS.primaryLight }}
-                  thumbColor={draftFilters.organicOnly ? COLORS.primary : '#FFFFFF'}
+                  trackColor={{ false: COLORS.border, true: COLORS.softSage }}
+                  thumbColor={draftFilters.organicOnly ? COLORS.primary : COLORS.surface}
                 />
               </View>
 
               {/* In-Stock toggle card */}
               <View style={[styles.toggleCard, { marginTop: 10 }]}>
                 <View style={styles.toggleCardLeft}>
-                  <Text style={styles.toggleCardIcon}>📦</Text>
+                  <View style={styles.toggleIconBox}>
+                    <Package size={18} color={COLORS.freshLeaf} />
+                  </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.toggleTitle}>
                       {language === 'as' ? 'কেৱল মজুত থকা সামগ্ৰী' : 'In-Stock Only'}
@@ -191,8 +214,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) =>
                     triggerHaptic('light');
                     setDraftFilters((prev) => ({ ...prev, inStockOnly: val }));
                   }}
-                  trackColor={{ false: COLORS.border, true: COLORS.primaryLight }}
-                  thumbColor={draftFilters.inStockOnly ? COLORS.primary : '#FFFFFF'}
+                  trackColor={{ false: COLORS.border, true: COLORS.softSage }}
+                  thumbColor={draftFilters.inStockOnly ? COLORS.primary : COLORS.surface}
                 />
               </View>
             </View>
@@ -231,7 +254,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) =>
           {/* Apply CTA Bar */}
           <View style={styles.ctaRow}>
             <TouchableOpacity style={styles.applyBtn} onPress={handleApply} activeOpacity={0.88}>
-              <Sparkles size={16} color="#FFFFFF" />
+              <Sparkles size={16} color={COLORS.textInverse} />
               <Text style={styles.applyBtnText}>
                 {language === 'as'
                   ? `ফিল্টাৰ প্ৰয়োগ কৰক (${filteredListings.length} সামগ্ৰী)`
@@ -248,7 +271,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({ visible, onClose }) =>
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.48)',
+    backgroundColor: 'rgba(36, 49, 43, 0.48)',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -256,8 +279,8 @@ const styles = StyleSheet.create({
   },
   sheetContent: {
     backgroundColor: COLORS.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: RADIUS.xxl,
+    borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: 20,
     paddingTop: 12,
     maxHeight: '85%',
@@ -265,9 +288,9 @@ const styles = StyleSheet.create({
   },
   handle: {
     width: 44,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: COLORS.borderLight,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: COLORS.border,
     alignSelf: 'center',
     marginBottom: 14,
   },
@@ -277,7 +300,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
+    borderBottomColor: COLORS.border,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -285,23 +308,23 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '800',
     color: COLORS.text,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
   resetBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    backgroundColor: COLORS.primaryLight,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.softSage,
   },
   resetBtnText: {
     fontSize: 12,
@@ -309,7 +332,14 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   closeBtn: {
-    padding: 4,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.background,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollBody: {
     paddingVertical: 16,
@@ -338,24 +368,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 12,
-    backgroundColor: COLORS.background,
+    paddingVertical: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   sortChipActive: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.softSage,
     borderColor: COLORS.primary,
-  },
-  chipIcon: {
-    fontSize: 14,
-    marginRight: 6,
   },
   sortChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: COLORS.text,
   },
   sortChipTextActive: {
     color: COLORS.primary,
@@ -366,10 +392,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 14,
+    borderRadius: RADIUS.lg,
     backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: COLORS.borderLight,
+    borderColor: COLORS.border,
   },
   toggleCardLeft: {
     flexDirection: 'row',
@@ -378,8 +404,13 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
   },
-  toggleCardIcon: {
-    fontSize: 22,
+  toggleIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: COLORS.softSage,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   toggleTitle: {
     fontSize: 14,
@@ -388,25 +419,25 @@ const styles = StyleSheet.create({
   },
   toggleSub: {
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   priceChip: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: COLORS.background,
+    paddingVertical: 9,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   priceChipActive: {
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.softSage,
     borderColor: COLORS.primary,
   },
   priceChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: COLORS.text,
   },
   priceChipTextActive: {
     color: COLORS.primary,
@@ -415,7 +446,7 @@ const styles = StyleSheet.create({
   ctaRow: {
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: COLORS.borderLight,
+    borderTopColor: COLORS.border,
   },
   applyBtn: {
     backgroundColor: COLORS.primary,
@@ -424,11 +455,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: RADIUS.md,
     ...SHADOWS.sm,
   },
   applyBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.textInverse,
     fontSize: 15,
     fontWeight: '800',
   },

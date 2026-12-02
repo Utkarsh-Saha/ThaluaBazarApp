@@ -216,9 +216,12 @@ export default function ProductDetailScreen() {
                     <Text style={styles.verifiedText}>{t('verifiedSHG')}</Text>
                   </View>
                 </View>
-                <Text style={styles.sellerLocation}>
-                  📍 {listing.village}, {listing.district} • {distanceKm} km {language === 'as' ? 'দূৰত্বত' : 'away'}
-                </Text>
+                <View style={styles.sellerLocationRow}>
+                  <MapPin size={12} color={COLORS.freshLeaf} />
+                  <Text style={styles.sellerLocation}>
+                    {listing.village}, {listing.district} • {distanceKm} km {language === 'as' ? 'দূৰত্বত' : 'away'}
+                  </Text>
+                </View>
               </View>
             </View>
 
@@ -260,7 +263,7 @@ export default function ProductDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.background,
   },
   loadingContainer: {
     flex: 1,
@@ -409,7 +412,7 @@ const styles = StyleSheet.create({
   quantityControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -439,7 +442,7 @@ const styles = StyleSheet.create({
   },
   sellerCard: {
     flexDirection: 'row',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     padding: 12,
     borderRadius: 14,
     borderWidth: 1,
@@ -482,10 +485,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.success,
   },
+  sellerLocationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 3,
+  },
   sellerLocation: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.textSecondary,
-    marginTop: 2,
+    flex: 1,
   },
   bottomBar: {
     position: 'absolute',
@@ -507,11 +516,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.softSage,
     paddingVertical: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(19, 117, 71, 0.2)',
+    borderColor: COLORS.primaryBorder,
   },
   cartBtnText: {
     fontSize: 14,

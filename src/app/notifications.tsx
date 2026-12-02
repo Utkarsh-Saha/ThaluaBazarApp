@@ -518,8 +518,8 @@ const styles = StyleSheet.create({
     ...SHADOWS.sm,
   },
   unreadNotifCard: {
-    backgroundColor: '#F7FDF9',
-    borderColor: 'rgba(19, 117, 71, 0.3)',
+    backgroundColor: COLORS.softSage,
+    borderColor: COLORS.primaryBorder,
   },
   iconContainer: {
     width: 42,

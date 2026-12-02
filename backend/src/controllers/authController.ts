@@ -163,6 +163,7 @@ export async function verifyOtp(req: Request, res: Response): Promise<void> {
         address: existingUser.address,
         village: existingUser.village,
         district: existingUser.district,
+        avatar_url: existingUser.avatar_url || null,
         verified: existingUser.verified,
         expo_push_token: existingUser.expo_push_token,
         created_at: existingUser.created_at,
@@ -269,6 +270,7 @@ export async function registerBuyer(req: Request, res: Response): Promise<void> 
         address: user.address,
         village: user.village,
         district: user.district,
+        avatar_url: user.avatar_url || null,
         verified: user.verified,
         created_at: user.created_at,
       },
@@ -284,7 +286,7 @@ export async function registerBuyer(req: Request, res: Response): Promise<void> 
  */
 export async function syncUserProfile(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const { phone, name, email, role = 'buyer', language = 'en', lat, lng, address, village, district, expo_push_token } = req.body;
+    const { phone, name, email, role = 'buyer', language = 'en', lat, lng, address, village, district, expo_push_token, avatar_url } = req.body;
     const authId = req.user?.id;
 
     if (!phone) {
@@ -302,21 +304,26 @@ export async function syncUserProfile(req: AuthenticatedRequest, res: Response):
 
     let result;
     if (existingUser) {
+      const updatePayload: Record<string, any> = {
+        auth_id: authId || existingUser.auth_id,
+        name: name !== undefined ? name : existingUser.name,
+        email: email !== undefined ? email : existingUser.email,
+        role: role !== undefined ? role : existingUser.role,
+        language: language !== undefined ? language : existingUser.language,
+        lat: lat !== undefined ? Number(lat) : existingUser.lat,
+        lng: lng !== undefined ? Number(lng) : existingUser.lng,
+        address: address !== undefined ? address : existingUser.address,
+        village: village !== undefined ? village : existingUser.village,
+        district: district !== undefined ? district : existingUser.district,
+        expo_push_token: expo_push_token !== undefined ? expo_push_token : existingUser.expo_push_token,
+      };
+      if (avatar_url !== undefined && 'avatar_url' in existingUser) {
+        updatePayload.avatar_url = avatar_url;
+      }
+
       const { data, error } = await supabaseAdmin
         .from('users')
-        .update({
-          auth_id: authId || existingUser.auth_id,
-          name: name !== undefined ? name : existingUser.name,
-          email: email !== undefined ? email : existingUser.email,
-          role: role !== undefined ? role : existingUser.role,
-          language: language !== undefined ? language : existingUser.language,
-          lat: lat !== undefined ? Number(lat) : existingUser.lat,
-          lng: lng !== undefined ? Number(lng) : existingUser.lng,
-          address: address !== undefined ? address : existingUser.address,
-          village: village !== undefined ? village : existingUser.village,
-          district: district !== undefined ? district : existingUser.district,
-          expo_push_token: expo_push_token !== undefined ? expo_push_token : existingUser.expo_push_token,
-        })
+        .update(updatePayload)
         .eq('id', existingUser.id)
         .select()
         .single();

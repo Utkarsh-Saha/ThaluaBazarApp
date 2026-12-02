@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { WifiOff, RefreshCw, CheckCircle2, Wifi, ZapOff } from 'lucide-react-native';
-import { COLORS } from '../constants/theme';
+import { COLORS, RADIUS } from '../constants/theme';
 import { useLanguage } from '../context/LanguageContext';
 import { offlineSyncManager, NetworkState } from '../lib/offlineSync';
 import { triggerHaptic } from '../lib/haptics';
@@ -53,13 +53,6 @@ export const OfflineBanner: React.FC = () => {
     await offlineSyncManager.setManualOfflineMode(false);
   };
 
-  // Condition check: When should banner be hidden?
-  // Only show if:
-  // 1. justSynced notification active
-  // 2. User explicitly turned ON manual offline mode
-  // 3. Network probe detected LOW signal (slow latency)
-  // 4. Network probe detected REAL OFFLINE (disconnected)
-  // 5. Actions are waiting to be uploaded to cloud
   const shouldShow =
     justSynced ||
     netState.isManualOffline ||
@@ -74,9 +67,9 @@ export const OfflineBanner: React.FC = () => {
   if (justSynced) {
     return (
       <View style={[styles.bannerContainer, styles.successContainer]}>
-        <CheckCircle2 size={15} color="#065F46" />
+        <CheckCircle2 size={15} color={COLORS.primary} />
         <Text style={styles.successText}>
-          {language === 'as' ? 'অফলাইন কাৰ্যকলাপ সফলভাৱে সংমিশ্ৰিত হ’ল! (Synced)' : 'Offline changes synced with cloud!'}
+          {language === 'as' ? 'অফলাইন কাৰ্যকলাপ সফলভাৱে সংমিশ্ৰিত হ’ল!' : 'Offline changes synced with cloud!'}
         </Text>
       </View>
     );
@@ -87,10 +80,10 @@ export const OfflineBanner: React.FC = () => {
     return (
       <View style={[styles.bannerContainer, styles.manualOfflineContainer]}>
         <View style={styles.leftCol}>
-          <ZapOff size={16} color="#4338CA" />
+          <ZapOff size={16} color={COLORS.primary} />
           <View style={styles.textCol}>
-            <Text style={[styles.bannerTitle, { color: '#4338CA' }]}>
-              {language === 'as' ? '📡 অফলাইন মোড (অন কৰা আছে)' : '📡 Manual Offline Mode (Active)'}
+            <Text style={[styles.bannerTitle, { color: COLORS.primary }]}>
+              {language === 'as' ? 'অফলাইন মোড (অন কৰা আছে)' : 'Manual Offline Mode (Active)'}
             </Text>
             <Text style={styles.bannerSubtitle}>
               {language === 'as'
@@ -101,7 +94,7 @@ export const OfflineBanner: React.FC = () => {
         </View>
 
         <TouchableOpacity
-          style={[styles.syncBtn, { backgroundColor: '#4F46E5' }]}
+          style={[styles.syncBtn, styles.syncBtnActive]}
           onPress={handleTurnOffManualOffline}
           activeOpacity={0.8}
         >
@@ -118,10 +111,10 @@ export const OfflineBanner: React.FC = () => {
     return (
       <View style={[styles.bannerContainer, styles.offlineContainer]}>
         <View style={styles.leftCol}>
-          <WifiOff size={16} color="#991B1B" />
+          <WifiOff size={16} color={COLORS.error} />
           <View style={styles.textCol}>
             <Text style={[styles.bannerTitle, styles.offlineTitle]}>
-              {language === 'as' ? '📡 ইণ্টাৰনেট বিচ্ছিন্ন (Offline)' : '📡 No Internet Connection'}
+              {language === 'as' ? 'ইণ্টাৰনেট বিচ্ছিন্ন (Offline)' : 'No Internet Connection'}
             </Text>
             <Text style={styles.bannerSubtitle}>
               {language === 'as'
@@ -138,7 +131,7 @@ export const OfflineBanner: React.FC = () => {
           activeOpacity={0.8}
         >
           {isSyncing ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={COLORS.textInverse} />
           ) : (
             <Text style={styles.syncBtnText}>
               {language === 'as' ? 'পুনৰ পৰীক্ষা' : 'Retry'}
@@ -154,10 +147,10 @@ export const OfflineBanner: React.FC = () => {
     return (
       <View style={[styles.bannerContainer, styles.pendingSyncContainer]}>
         <View style={styles.leftCol}>
-          <Wifi size={16} color="#B45309" />
+          <Wifi size={16} color={COLORS.goldDark} />
           <View style={styles.textCol}>
             <Text style={[styles.bannerTitle, styles.pendingTitle]}>
-              {language === 'as' ? '📶 দুৰ্বল নেটৱৰ্ক সংকেত (Weak Signal)' : '📶 Weak / Slow Signal Detected'}
+              {language === 'as' ? 'দুৰ্বল নেটৱৰ্ক সংকেত (Weak Signal)' : 'Weak / Slow Signal Detected'}
             </Text>
             <Text style={styles.bannerSubtitle}>
               {language === 'as'
@@ -174,7 +167,7 @@ export const OfflineBanner: React.FC = () => {
           activeOpacity={0.8}
         >
           {isSyncing ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={COLORS.textInverse} />
           ) : (
             <Text style={styles.syncBtnText}>
               {language === 'as' ? 'পৰীক্ষা' : 'Refresh'}
@@ -189,7 +182,7 @@ export const OfflineBanner: React.FC = () => {
   return (
     <View style={[styles.bannerContainer, styles.pendingSyncContainer]}>
       <View style={styles.leftCol}>
-        <RefreshCw size={15} color="#B45309" />
+        <RefreshCw size={15} color={COLORS.goldDark} />
         <View style={styles.textCol}>
           <Text style={[styles.bannerTitle, styles.pendingTitle]}>
             {language === 'as' ? 'অসমাপ্ত অফলাইন কাৰ্য (Pending Sync)' : 'Pending Cloud Sync'}
@@ -207,7 +200,7 @@ export const OfflineBanner: React.FC = () => {
         activeOpacity={0.8}
       >
         {isSyncing ? (
-          <ActivityIndicator size="small" color="#FFFFFF" />
+          <ActivityIndicator size="small" color={COLORS.textInverse} />
         ) : (
           <Text style={styles.syncBtnText}>
             {language === 'as' ? 'সংমিশ্ৰণ' : 'Sync Now'}
@@ -226,26 +219,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginHorizontal: 16,
-    marginTop: 8,
+    marginTop: 10,
     marginBottom: 4,
-    borderRadius: 10,
+    borderRadius: RADIUS.md,
     borderWidth: 1,
   },
   manualOfflineContainer: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#C7D2FE',
+    backgroundColor: COLORS.softSage,
+    borderColor: COLORS.successBorder,
   },
   offlineContainer: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
+    backgroundColor: COLORS.errorLight,
+    borderColor: COLORS.errorBorder,
   },
   pendingSyncContainer: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
+    backgroundColor: COLORS.goldLight,
+    borderColor: COLORS.warningBorder,
   },
   successContainer: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
+    backgroundColor: COLORS.successLight,
+    borderColor: COLORS.successBorder,
     justifyContent: 'center',
     gap: 8,
   },
@@ -263,10 +256,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   offlineTitle: {
-    color: '#991B1B',
+    color: COLORS.error,
   },
   pendingTitle: {
-    color: '#B45309',
+    color: COLORS.goldDark,
   },
   bannerSubtitle: {
     fontSize: 11,
@@ -276,12 +269,12 @@ const styles = StyleSheet.create({
   successText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#065F46',
+    color: COLORS.primary,
   },
   syncBtn: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
+    paddingVertical: 7,
+    borderRadius: RADIUS.sm,
     minWidth: 70,
     alignItems: 'center',
     justifyContent: 'center',
@@ -290,10 +283,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
   },
   syncBtnRetry: {
-    backgroundColor: '#DC2626',
+    backgroundColor: COLORS.error,
   },
   syncBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.textInverse,
     fontSize: 11,
     fontWeight: '700',
   },

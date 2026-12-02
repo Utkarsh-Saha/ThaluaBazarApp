@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, ArrowRight, Users, User, Building, Navigation } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, User, Building, Navigation } from 'lucide-react-native';
 import { COLORS, SHADOWS } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -28,8 +28,7 @@ export default function SellerRegisterScreen() {
   const { registerSeller } = useAuth();
 
   const [businessName, setBusinessName] = useState('');
-  const [sellerType, setSellerType] = useState<SellerType>('shg_member');
-  const [shgCode, setShgCode] = useState('');
+  const [sellerType, setSellerType] = useState<SellerType>('individual');
   const [village, setVillage] = useState('');
   const [district, setDistrict] = useState('Darrang');
   const [upiId, setUpiId] = useState('');
@@ -77,7 +76,6 @@ export default function SellerRegisterScreen() {
     await registerSeller({
       business_name: businessName,
       seller_type: sellerType,
-      shg_code: shgCode,
       village,
       district,
       upi_id: upiId,
@@ -88,7 +86,7 @@ export default function SellerRegisterScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ flex: 1, backgroundColor: COLORS.surface }}
+      style={{ flex: 1, backgroundColor: COLORS.background }}
     >
       <View style={[styles.topHeader, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
@@ -129,30 +127,6 @@ export default function SellerRegisterScreen() {
         {/* Seller Type Selector */}
         <Text style={styles.label}>{t('sellerType')}</Text>
         <View style={styles.typeSelectorRow}>
-          <TouchableOpacity
-            style={[
-              styles.typeChoice,
-              sellerType === 'shg_member' && styles.activeTypeChoice,
-            ]}
-            onPress={() => {
-              triggerHaptic('light');
-              setSellerType('shg_member');
-            }}
-          >
-            <Users
-              size={18}
-              color={sellerType === 'shg_member' ? COLORS.primary : COLORS.textSecondary}
-            />
-            <Text
-              style={[
-                styles.typeChoiceText,
-                sellerType === 'shg_member' && styles.activeTypeText,
-              ]}
-            >
-              {t('shgMember')}
-            </Text>
-          </TouchableOpacity>
-
           <TouchableOpacity
             style={[
               styles.typeChoice,
@@ -208,23 +182,9 @@ export default function SellerRegisterScreen() {
           style={styles.input}
           value={businessName}
           onChangeText={setBusinessName}
-          placeholder="e.g. Pragjyotishpur Mahila SHG"
+          placeholder="e.g. Pragjyotishpur Organic Farm"
           placeholderTextColor={COLORS.textMuted}
         />
-
-        {/* SHG Code (if SHG) */}
-        {sellerType === 'shg_member' && (
-          <>
-            <Text style={styles.label}>{t('shgCode')}</Text>
-            <TextInput
-              style={styles.input}
-              value={shgCode}
-              onChangeText={setShgCode}
-              placeholder="e.g. AS-DRG-SHG-2023-889"
-              placeholderTextColor={COLORS.textMuted}
-            />
-          </>
-        )}
 
         {/* Village & District Header Row with GPS Button */}
         <View style={styles.locationHeaderRow}>
@@ -302,6 +262,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 12,
+    backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
   },
@@ -380,7 +341,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 6,
     borderRadius: 12,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderWidth: 1.5,
     borderColor: COLORS.border,
   },
@@ -399,7 +360,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   input: {
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,

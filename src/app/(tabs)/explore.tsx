@@ -9,15 +9,16 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native';
-import { Search, Sparkles, MapPin, SlidersHorizontal, X, Mic } from 'lucide-react-native';
+import { Search, Sprout, SlidersHorizontal, X, Mic } from 'lucide-react-native';
 import { Header } from '../../components/Header';
 import { RadiusSlider } from '../../components/RadiusSlider';
 import { CategoryPills } from '../../components/CategoryPills';
 import { ProductCard } from '../../components/ProductCard';
 import { FilterModal } from '../../components/FilterModal';
 import { OfflineBanner } from '../../components/OfflineBanner';
+import { EmptyState, ProductSkeletonGrid } from '../../components/ui';
 import * as IntentLauncher from 'expo-intent-launcher';
-import { COLORS } from '../../constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS, TYPOGRAPHY } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useListings } from '../../context/ListingsContext';
 import { useAuth } from '../../context/AuthContext';
@@ -39,9 +40,11 @@ export default function ExploreScreen() {
     resetFilters,
     hasActiveFilters,
     filteredListings,
+    isLoading,
   } = useListings();
 
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchInputRef = useRef<any>(null);
 
   const handleLaunchGoogleVoice = async () => {
@@ -100,13 +103,23 @@ export default function ExploreScreen() {
     searchInputRef.current?.focus();
   };
 
+  const handleResetAll = () => {
+    triggerHaptic('medium');
+    setSearchQuery('');
+    setSelectedCategory(null);
+    resetFilters();
+  };
+
+  const hasAnyRefinement =
+    hasActiveFilters || searchQuery.trim().length > 0 || selectedCategory !== null;
+
   return (
     <View style={styles.container}>
       <Header />
       <OfflineBanner />
 
       <FlatList
-        data={filteredListings}
+        data={isLoading && filteredListings.length === 0 ? [] : filteredListings}
         keyExtractor={(item) => item.id}
         numColumns={2}
         columnWrapperStyle={styles.columnWrapper}
@@ -114,36 +127,45 @@ export default function ExploreScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View>
-            {/* Welcome Greeting Banner */}
+            {/* Welcome Greeting Section */}
             <View style={styles.greetingBanner}>
-              <View>
-                <Text style={styles.greetingTitle}>
-                  {user?.name ? `${t('helloUser')} ${user.name} 👋` : (language === 'as' ? 'থলুৱা বজাৰলৈ স্বাগতম 👋' : 'Welcome to Thaluwa Bazar 👋')}
-                </Text>
-                <Text style={styles.greetingSubtitle}>
-                  {language === 'as'
-                    ? 'ওচৰৰ গাঁৱৰ আত্মসহায়ক গোট আৰু উৎপাদকৰ পৰা সতেজ সামগ্ৰী'
-                    : 'Fresh local produce directly from nearby village SHGs & farms'}
-                </Text>
-              </View>
+              <Text style={styles.greetingTitle}>
+                {user?.name
+                  ? `${t('helloUser')} ${user.name} 👋`
+                  : language === 'as'
+                  ? 'থলুৱা বজাৰলৈ স্বাগতম 👋'
+                  : 'Welcome to Thaluwa Bazar 👋'}
+              </Text>
+              <Text style={styles.greetingSubtitle}>
+                {language === 'as'
+                  ? 'ওচৰৰ গাঁৱৰ আত্মসহায়ক গোট আৰু উৎপাদকৰ পৰা পোনপটীয়া সতেজ সামগ্ৰী।'
+                  : 'Fresh local produce directly from nearby village SHGs & farms.'}
+              </Text>
             </View>
 
             {/* Search Input Bar with Voice Search & Filter Button */}
             <View style={styles.searchRow}>
-              <View style={styles.searchContainer}>
-                <Search size={18} color={COLORS.textSecondary} />
+              <View
+                style={[
+                  styles.searchContainer,
+                  isSearchFocused && styles.searchContainerFocused,
+                ]}
+              >
+                <Search size={19} color={COLORS.primary} />
                 <TextInput
                   ref={searchInputRef}
                   style={styles.searchInput}
                   placeholder={
                     language === 'as'
-                      ? 'সামগ্ৰী বিচাৰক (বা কিবৰ্ডৰ 🎤 টিপক)...'
-                      : 'Search produce (or tap 🎤 on keyboard)...'
+                      ? 'থলুৱা সামগ্ৰী বিচাৰক...'
+                      : 'Search fresh local produce...'
                   }
                   placeholderTextColor={COLORS.textMuted}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
                   returnKeyType="search"
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => setIsSearchFocused(false)}
                 />
                 {searchQuery.length > 0 && (
                   <TouchableOpacity
@@ -152,14 +174,16 @@ export default function ExploreScreen() {
                       triggerHaptic('light');
                       setSearchQuery('');
                     }}
+                    accessibilityLabel="Clear search"
                   >
-                    <X size={15} color={COLORS.textMuted} />
+                    <X size={16} color={COLORS.textMuted} />
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
                   style={styles.voiceMicBtn}
                   onPress={handleLaunchGoogleVoice}
                   activeOpacity={0.8}
+                  accessibilityLabel="Voice search"
                 >
                   <Mic size={17} color={COLORS.primary} />
                 </TouchableOpacity>
@@ -172,10 +196,11 @@ export default function ExploreScreen() {
                   setShowFilterModal(true);
                 }}
                 activeOpacity={0.8}
+                accessibilityLabel="Filter and sort products"
               >
                 <SlidersHorizontal
-                  size={18}
-                  color={hasActiveFilters ? '#FFFFFF' : COLORS.text}
+                  size={19}
+                  color={hasActiveFilters ? COLORS.textInverse : COLORS.text}
                 />
                 {hasActiveFilters && <View style={styles.filterActiveDot} />}
               </TouchableOpacity>
@@ -192,12 +217,20 @@ export default function ExploreScreen() {
                   <View style={styles.activeFilterChip}>
                     <Text style={styles.activeFilterChipText}>
                       {filters.sortBy === 'price_asc'
-                        ? '💰 Price: Low to High'
+                        ? language === 'as'
+                          ? 'কম মূল্য'
+                          : 'Price: Low to High'
                         : filters.sortBy === 'price_desc'
-                        ? '💎 Price: High to Low'
+                        ? language === 'as'
+                          ? 'বেছি মূল্য'
+                          : 'Price: High to Low'
                         : filters.sortBy === 'rating'
-                        ? '⭐ Top Rated'
-                        : '🌾 Newest'}
+                        ? language === 'as'
+                          ? 'শীৰ্ষ ৰেটিং'
+                          : 'Top Rated'
+                        : language === 'as'
+                        ? 'সতেজ চপোৱা'
+                        : 'Fresh Harvest'}
                     </Text>
                     <TouchableOpacity
                       onPress={() => {
@@ -205,35 +238,39 @@ export default function ExploreScreen() {
                         setFilters((prev) => ({ ...prev, sortBy: 'distance' }));
                       }}
                     >
-                      <X size={12} color={COLORS.primary} />
+                      <X size={13} color={COLORS.primary} />
                     </TouchableOpacity>
                   </View>
                 )}
 
                 {filters.organicOnly && (
                   <View style={styles.activeFilterChip}>
-                    <Text style={styles.activeFilterChipText}>🌱 Organic Only</Text>
+                    <Text style={styles.activeFilterChipText}>
+                      {language === 'as' ? 'কেৱল জৈৱিক' : 'Organic Only'}
+                    </Text>
                     <TouchableOpacity
                       onPress={() => {
                         triggerHaptic('light');
                         setFilters((prev) => ({ ...prev, organicOnly: false }));
                       }}
                     >
-                      <X size={12} color={COLORS.primary} />
+                      <X size={13} color={COLORS.primary} />
                     </TouchableOpacity>
                   </View>
                 )}
 
                 {filters.inStockOnly && (
                   <View style={styles.activeFilterChip}>
-                    <Text style={styles.activeFilterChipText}>📦 In Stock</Text>
+                    <Text style={styles.activeFilterChipText}>
+                      {language === 'as' ? 'মজুত থকা' : 'In Stock'}
+                    </Text>
                     <TouchableOpacity
                       onPress={() => {
                         triggerHaptic('light');
                         setFilters((prev) => ({ ...prev, inStockOnly: false }));
                       }}
                     >
-                      <X size={12} color={COLORS.primary} />
+                      <X size={13} color={COLORS.primary} />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -247,7 +284,7 @@ export default function ExploreScreen() {
                         setFilters((prev) => ({ ...prev, maxPrice: null }));
                       }}
                     >
-                      <X size={12} color={COLORS.primary} />
+                      <X size={13} color={COLORS.primary} />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -282,12 +319,14 @@ export default function ExploreScreen() {
             {/* Listings Section Header */}
             <View style={styles.sectionHeader}>
               <View style={styles.titleWithIcon}>
-                <Sparkles size={16} color={COLORS.primary} />
+                <Sprout size={18} color={COLORS.freshLeaf} />
                 <Text style={styles.sectionTitle}>{t('popularProducts')}</Text>
               </View>
-              <Text style={styles.itemsCountBadge}>
-                {filteredListings.length} {language === 'as' ? 'সামগ্ৰী' : 'items'}
-              </Text>
+              <View style={styles.itemsCountBadge}>
+                <Text style={styles.itemsCountText}>
+                  {filteredListings.length} {language === 'as' ? 'সামগ্ৰী' : 'items'}
+                </Text>
+              </View>
             </View>
           </View>
         }
@@ -297,27 +336,39 @@ export default function ExploreScreen() {
           </View>
         )}
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <MapPin size={36} color={COLORS.textMuted} />
-            <Text style={styles.emptyTitle}>
-              {language === 'as'
-                ? 'এই দূৰত্বত কোনো সামগ্ৰী পোৱা নগ’ল'
-                : 'No products found within this radius'}
-            </Text>
-            <Text style={styles.emptySubtitle}>
-              {language === 'as'
-                ? 'অনুগ্ৰহ কৰি দূৰত্বৰ সীমা (Radius) বৃদ্ধি কৰক'
-                : 'Try expanding your hyperlocal radius filter up to 25 km'}
-            </Text>
-            <TouchableOpacity
-              style={styles.expandRadiusBtn}
-              onPress={() => setRadiusKm(25)}
-            >
-              <Text style={styles.expandRadiusText}>
-                {language === 'as' ? '২৫ কিলোমিটাৰলৈ বৃদ্ধি কৰক' : 'Expand to 25 km'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          isLoading ? (
+            <ProductSkeletonGrid count={4} />
+          ) : (
+            <EmptyState
+              illustration="market"
+              showGamusaAccent
+              title={
+                language === 'as'
+                  ? 'ওচৰত কোনো সামগ্ৰী পোৱা নগ’ল'
+                  : 'No products found nearby'
+              }
+              subtitle={
+                language === 'as'
+                  ? 'আপোনাৰ দূৰত্বৰ সীমা বৃদ্ধি কৰি ওচৰৰ কৃষক আৰু উৎপাদকৰ সতেজ সামগ্ৰী বিচাৰক।'
+                  : 'Discover fresh products from local farmers and producers by expanding your search radius.'
+              }
+              ctaLabel={
+                language === 'as' ? '২৫ কিলোমিটাৰলৈ বৃদ্ধি কৰক' : 'Expand to 25 km'
+              }
+              onCtaPress={() => {
+                triggerHaptic('medium');
+                setRadiusKm(25);
+              }}
+              secondaryCtaLabel={
+                hasAnyRefinement
+                  ? language === 'as'
+                    ? 'ফিল্টাৰ মচক'
+                    : 'Reset Filters'
+                  : undefined
+              }
+              onSecondaryCtaPress={hasAnyRefinement ? handleResetAll : undefined}
+            />
+          )
         }
       />
 
@@ -335,29 +386,29 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   listContent: {
-    paddingBottom: 24,
+    paddingBottom: 28,
   },
   greetingBanner: {
     paddingHorizontal: 16,
-    paddingTop: 14,
+    paddingTop: 18,
     paddingBottom: 4,
   },
   greetingTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: COLORS.text,
+    ...TYPOGRAPHY.pageHeading,
+    fontSize: 24,
+    lineHeight: 30,
   },
   greetingSubtitle: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-    lineHeight: 16,
+    ...TYPOGRAPHY.secondary,
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 4,
   },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 16,
-    marginTop: 12,
+    marginTop: 14,
     gap: 10,
   },
   searchContainer: {
@@ -366,11 +417,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.surface,
     paddingHorizontal: 14,
-    height: 46,
-    borderRadius: 12,
+    height: 48,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: COLORS.border,
     gap: 8,
+    ...SHADOWS.sm,
+  },
+  searchContainerFocused: {
+    borderColor: COLORS.primary,
+    borderWidth: 1.5,
   },
   searchInput: {
     flex: 1,
@@ -378,27 +434,29 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: 14,
     paddingVertical: 0,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
   clearSearchBtn: {
-    padding: 4,
+    padding: 6,
   },
   voiceMicBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: COLORS.primaryLight,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.softSage,
     alignItems: 'center',
     justifyContent: 'center',
   },
   filterBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 12,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.sm,
   },
   filterBtnActive: {
     backgroundColor: COLORS.primary,
@@ -406,12 +464,14 @@ const styles = StyleSheet.create({
   },
   filterActiveDot: {
     position: 'absolute',
-    top: 9,
-    right: 9,
+    top: 8,
+    right: 8,
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.gold,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
   },
   activeFiltersStrip: {
     paddingHorizontal: 16,
@@ -422,12 +482,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.primaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
+    backgroundColor: COLORS.softSage,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: COLORS.primary,
+    borderColor: COLORS.primaryBorder,
   },
   activeFilterChipText: {
     fontSize: 12,
@@ -435,41 +495,49 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   clearAllFiltersBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: COLORS.borderLight,
+    borderColor: COLORS.border,
     justifyContent: 'center',
   },
   clearAllFiltersText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: COLORS.textSecondary,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    marginTop: 14,
+    marginTop: 18,
     marginBottom: 4,
   },
   titleWithIcon: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: COLORS.text,
+    ...TYPOGRAPHY.sectionHeading,
+    fontSize: 18,
+    lineHeight: 24,
   },
   itemsCountBadge: {
+    backgroundColor: COLORS.softSage,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.successBorder,
+  },
+  itemsCountText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
   columnWrapper: {
     paddingHorizontal: 16,
@@ -477,37 +545,5 @@ const styles = StyleSheet.create({
   },
   cardWrapper: {
     width: '48.5%',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 32,
-    marginTop: 20,
-  },
-  emptyTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: COLORS.text,
-    marginTop: 12,
-    textAlign: 'center',
-  },
-  emptySubtitle: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-    textAlign: 'center',
-    lineHeight: 18,
-  },
-  expandRadiusBtn: {
-    marginTop: 16,
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-  },
-  expandRadiusText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
   },
 });

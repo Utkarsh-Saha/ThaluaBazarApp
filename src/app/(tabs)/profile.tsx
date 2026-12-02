@@ -20,8 +20,12 @@ import {
   Heart,
   Bell,
   Settings as SettingsIcon,
+  Sprout,
+  ShieldCheck,
 } from 'lucide-react-native';
 import { Header } from '../../components/Header';
+import { ProfileAvatarPicker } from '../../components/ProfileAvatarPicker';
+import { JaapiLogoMark, GamusaDivider } from '../../components/ui';
 import { COLORS, SHADOWS } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -31,7 +35,7 @@ import { triggerHaptic } from '../../lib/haptics';
 export default function ProfileScreen() {
   const router = useRouter();
   const { language, toggleLanguage, setLanguage, t } = useLanguage();
-  const { user, role, switchRole, logout } = useAuth();
+  const { user, sellerProfile, role, switchRole, logout, updateProfileAvatar } = useAuth();
   const { wishlist } = useListings();
 
   const handleToggleLanguage = () => {
@@ -53,21 +57,30 @@ export default function ProfileScreen() {
         {/* User Card */}
         {user ? (
           <View style={styles.userCard}>
-            <View style={styles.avatarCircle}>
-              <UserIcon size={32} color={COLORS.primary} />
-            </View>
+            <ProfileAvatarPicker
+              avatarUrl={user.avatar_url || sellerProfile?.avatar_url}
+              size={68}
+              role={role}
+              showActionLabel
+              onChangeAvatar={updateProfileAvatar}
+            />
             <View style={styles.userInfo}>
               <Text style={styles.userName}>{user.name || (language === 'as' ? 'প্ৰফাইল' : 'User Profile')}</Text>
               <Text style={styles.userPhone}>{user.phone}</Text>
               <View style={styles.roleBadge}>
+                {role === 'seller' ? (
+                  <Sprout size={12} color={COLORS.primary} />
+                ) : (
+                  <ShieldCheck size={12} color={COLORS.primary} />
+                )}
                 <Text style={styles.roleBadgeText}>
-                  {role === 'seller' ? '🌱 Producer / SHG Member' : '🛍️ Verified Buyer'}
+                  {role === 'seller' ? 'Producer / SHG Member' : 'Verified Buyer'}
                 </Text>
               </View>
             </View>
           </View>
         ) : (
-          <View style={[styles.userCard, { backgroundColor: '#F0FDF4', borderColor: COLORS.primary }]}>
+          <View style={[styles.userCard, { backgroundColor: COLORS.softSage, borderColor: COLORS.primaryBorder }]}>
             <View style={[styles.avatarCircle, { backgroundColor: COLORS.primaryLight }]}>
               <UserIcon size={32} color={COLORS.primary} />
             </View>
@@ -114,7 +127,7 @@ export default function ProfileScreen() {
               router.push('/wishlist');
             }}
           >
-            <View style={[styles.menuIconBox, { backgroundColor: '#FEECEC' }]}>
+            <View style={[styles.menuIconBox, { backgroundColor: COLORS.errorLight }]}>
               <Heart size={18} color={COLORS.error} />
             </View>
             <View style={styles.menuTextContainer}>
@@ -299,6 +312,20 @@ export default function ProfileScreen() {
             </Text>
           </TouchableOpacity>
         )}
+
+        {/* About Thaluwa Bazar Cultural Footer */}
+        <View style={styles.aboutCard}>
+          <JaapiLogoMark size={30} />
+          <Text style={styles.aboutBrand}>
+            {language === 'as' ? 'থলুৱা বজাৰ' : 'Thaluwa Bazar'}
+          </Text>
+          <GamusaDivider width={110} />
+          <Text style={styles.aboutTagline}>
+            {language === 'as'
+              ? 'আপোনাৰ স্থানীয় বজাৰ। আপোনাৰ স্থানীয় মানুহ। আপোনাৰ স্থানীয় অৰ্থনীতি।'
+              : 'Your local market. Your local people. Your local economy.'}
+          </Text>
+        </View>
       </ScrollView>
     </View>
   );
@@ -348,10 +375,13 @@ const styles = StyleSheet.create({
   },
   roleBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: COLORS.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.softSage,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
     marginTop: 6,
   },
   roleBadgeText: {
@@ -447,5 +477,29 @@ const styles = StyleSheet.create({
     color: COLORS.error,
     fontSize: 14,
     fontWeight: '700',
+  },
+  aboutCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 18,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+    ...SHADOWS.sm,
+  },
+  aboutBrand: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.primary,
+  },
+  aboutTagline: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
+    marginTop: 2,
   },
 });
