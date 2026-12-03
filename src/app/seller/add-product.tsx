@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,23 +48,56 @@ export default function AddProductScreen() {
   const pickImage = async (useCamera: boolean) => {
     triggerHaptic('light');
     try {
+      if (useCamera) {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert(
+            language === 'as' ? 'কেমেৰাৰ অনুমতি প্ৰয়োজন' : 'Camera Permission Required',
+            language === 'as'
+              ? 'ছবি তুলিবলৈ অনুগ্ৰহ কৰি কেমেৰাৰ অনুমতি দিয়ক।'
+              : 'Please allow camera access to take a product photo.'
+          );
+          return;
+        }
+      } else {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert(
+            language === 'as' ? 'গেলাৰীৰ অনুমতি প্ৰয়োজন' : 'Photo Library Permission Required',
+            language === 'as'
+              ? 'ছবি বাছনি কৰিবলৈ অনুগ্ৰহ কৰি গেলাৰীৰ অনুমতি দিয়ক।'
+              : 'Please allow photo library access to pick a product photo.'
+          );
+          return;
+        }
+      }
+
       const result = useCamera
         ? await ImagePicker.launchCameraAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [4, 3],
             quality: 0.8,
+            base64: true,
           })
         : await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [4, 3],
             quality: 0.8,
+            base64: true,
           });
 
       if (!result.canceled && result.assets[0]?.uri) {
+        const asset = result.assets[0];
+        setImageUrl(asset.uri);
         setIsUploading(true);
-        const uploadedUrl = await uploadToSupabaseStorage('product-images', result.assets[0].uri, 'products');
+        const uploadedUrl = await uploadToSupabaseStorage(
+          'product-images',
+          asset.uri,
+          'products',
+          { base64: asset.base64, mimeType: asset.mimeType }
+        );
         setImageUrl(uploadedUrl);
         setIsUploading(false);
       }
@@ -135,7 +169,21 @@ export default function AddProductScreen() {
         {/* Photo Upload Box */}
         <Text style={styles.label}>Product Image (ম’বাইল ফটো)</Text>
         <View style={styles.imageUploadCard}>
-          <Image source={{ uri: imageUrl }} style={styles.previewImage} resizeMode="cover" />
+          {imageUrl ? (
+            <Image
+              source={{ uri: imageUrl }}
+              style={styles.previewImage}
+              resizeMode="cover"
+              onError={() => setImageUrl('')}
+            />
+          ) : (
+            <View style={styles.emptyPreviewBox}>
+              <Camera size={28} color={COLORS.primary} />
+              <Text style={styles.emptyPreviewText}>
+                {language === 'as' ? 'সামগ্ৰীৰ ছবি যোগ কৰক' : 'Tap Camera or Gallery to add a photo'}
+              </Text>
+            </View>
+          )}
           {isUploading && (
             <View style={styles.uploadingOverlay}>
               <ActivityIndicator size="small" color="#FFFFFF" />
@@ -349,6 +397,19 @@ const styles = StyleSheet.create({
   previewImage: {
     width: '100%',
     height: 160,
+  },
+  emptyPreviewBox: {
+    width: '100%',
+    height: 140,
+    backgroundColor: COLORS.softSage,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  emptyPreviewText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.primary,
   },
   uploadingOverlay: {
     position: 'absolute',

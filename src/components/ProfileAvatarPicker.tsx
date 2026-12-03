@@ -39,8 +39,9 @@ export const ProfileAvatarPicker: React.FC<ProfileAvatarPickerProps> = ({
   const { language } = useLanguage();
   const [modalVisible, setModalVisible] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [failedUri, setFailedUri] = useState<string | null>(null);
 
-  const hasAvatar = Boolean(avatarUrl && avatarUrl.trim().length > 0);
+  const hasAvatar = Boolean(avatarUrl && avatarUrl.trim().length > 0 && failedUri !== avatarUrl);
   const badgeSize = Math.max(20, Math.round(size * 0.36));
   const badgeIconSize = Math.max(11, Math.round(badgeSize * 0.52));
 
@@ -83,21 +84,25 @@ export const ProfileAvatarPicker: React.FC<ProfileAvatarPickerProps> = ({
             allowsEditing: true,
             aspect: [1, 1],
             quality: 0.8,
+            base64: true,
           })
         : await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [1, 1],
             quality: 0.8,
+            base64: true,
           });
 
       if (!result.canceled && result.assets[0]?.uri) {
+        const asset = result.assets[0];
         setModalVisible(false);
         setIsUploading(true);
         const uploadedUrl = await uploadToSupabaseStorage(
           'product-images',
-          result.assets[0].uri,
-          'avatars'
+          asset.uri,
+          'avatars',
+          { base64: asset.base64, mimeType: asset.mimeType }
         );
         await onChangeAvatar(uploadedUrl);
         triggerHaptic('success');
@@ -162,6 +167,7 @@ export const ProfileAvatarPicker: React.FC<ProfileAvatarPickerProps> = ({
               borderRadius: size / 2,
             }}
             resizeMode="cover"
+            onError={() => setFailedUri(avatarUrl || null)}
           />
         ) : role === 'seller' ? (
           <Store size={Math.round(size * 0.46)} color={COLORS.primary} />

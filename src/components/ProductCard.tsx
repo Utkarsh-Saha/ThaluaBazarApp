@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Plus, Check, MapPin, Leaf, Store } from 'lucide-react-native';
@@ -17,6 +17,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ listing, layout = 'gri
   const router = useRouter();
   const { language } = useLanguage();
   const { cart, addToCart } = useCart();
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+
+  const fallbackImage =
+    'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400';
+  const rawUri = listing.image_url?.trim() || '';
+  const resolvedImageUri = rawUri.length > 0 && failedUri !== rawUri ? rawUri : fallbackImage;
 
   const cartItem = cart.find((item) => item.listing.id === listing.id);
   const isInCart = !!cartItem;
@@ -44,14 +50,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ listing, layout = 'gri
     >
       <View style={styles.imageContainer}>
         <Image
-          source={{
-            uri:
-              listing.image_url && listing.image_url.trim().length > 0
-                ? listing.image_url
-                : 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400',
-          }}
+          source={{ uri: resolvedImageUri }}
           style={styles.image}
           resizeMode="cover"
+          onError={() => setFailedUri(rawUri)}
         />
 
         {listing.is_organic && (

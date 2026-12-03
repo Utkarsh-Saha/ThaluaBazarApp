@@ -41,14 +41,21 @@ export default function SellerDocumentsScreen() {
     triggerHaptic('light');
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ['images'],
         allowsEditing: true,
         quality: 0.8,
+        base64: true,
       });
 
       if (!result.canceled && result.assets[0]?.uri) {
+        const asset = result.assets[0];
         setUploadingDoc(docKey);
-        const uploaded = await uploadToSupabaseStorage('seller-documents', result.assets[0].uri, docKey);
+        const uploaded = await uploadToSupabaseStorage(
+          'seller-documents',
+          asset.uri,
+          docKey,
+          { base64: asset.base64, mimeType: asset.mimeType }
+        );
         if (docKey === 'id') setIdUrl(uploaded);
         if (docKey === 'address') setAddressUrl(uploaded);
         if (docKey === 'bank') setBankUrl(uploaded);

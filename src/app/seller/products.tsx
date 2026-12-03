@@ -23,6 +23,9 @@ export default function SellerProductsScreen() {
   const { listings, toggleListingStatus } = useListings();
 
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'inactive'>('all');
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const fallbackProductImage =
+    'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400';
 
   const filtered = listings.filter((item) => {
     if (activeTab === 'active') return item.status === 'active';
@@ -101,7 +104,16 @@ export default function SellerProductsScreen() {
 
           return (
             <View style={styles.productCard}>
-              <Image source={{ uri: item.image_url }} style={styles.productImage} />
+              <Image
+                source={{
+                  uri:
+                    !failedImages[item.id] && item.image_url && item.image_url.trim().length > 0
+                      ? item.image_url
+                      : fallbackProductImage,
+                }}
+                style={styles.productImage}
+                onError={() => setFailedImages((prev) => ({ ...prev, [item.id]: true }))}
+              />
 
               <View style={styles.productInfo}>
                 <View style={styles.titleRow}>

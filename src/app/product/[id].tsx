@@ -41,6 +41,7 @@ export default function ProductDetailScreen() {
 
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [failedUri, setFailedUri] = useState<string | null>(null);
 
   const listing = getListingById(id as string);
 
@@ -89,12 +90,15 @@ export default function ProductDetailScreen() {
           <Image
             source={{
               uri:
-                listing.image_url && listing.image_url.trim().length > 0
+                listing.image_url &&
+                listing.image_url.trim().length > 0 &&
+                failedUri !== listing.image_url
                   ? listing.image_url
                   : 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=600',
             }}
             style={styles.productImage}
             resizeMode="cover"
+            onError={() => setFailedUri(listing.image_url || null)}
           />
 
           <View style={[styles.topActions, { top: insets.top + 8 }]}>
