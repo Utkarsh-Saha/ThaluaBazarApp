@@ -234,7 +234,7 @@ export default function LoginScreen() {
           >
             <Store size={16} color={isSeller ? COLORS.secondary : COLORS.textSecondary} />
             <Text style={[styles.roleOptionText, isSeller && styles.activeRoleText]}>
-              {language === 'as' ? 'বিক্ৰেতা / গোট (Seller)' : 'Seller / SHG'}
+              {language === 'as' ? 'বিক্ৰেতা (Seller)' : 'Seller'}
             </Text>
           </TouchableOpacity>
         </View>
