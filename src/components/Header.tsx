@@ -27,7 +27,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useListings } from '../context/ListingsContext';
 import { ASSAM_DISTRICTS } from '../lib/location';
 import { triggerHaptic } from '../lib/haptics';
-import { JaapiLogoMark } from './ui/CulturalMotifs';
+import { JaapiLogoMark, AssamMapLogo } from './ui/CulturalMotifs';
 
 interface HeaderProps {
   title?: string;
@@ -89,6 +89,13 @@ export const Header: React.FC<HeaderProps> = ({
               {title || (language === 'as' ? 'থলুৱা বজাৰ' : 'Thaluwa Bazar')}
             </Text>
           </View>
+
+          {!title ? (
+            <View style={styles.assamMottoRow}>
+              <AssamMapLogo width={18} height={13} />
+              <Text style={styles.assamMottoText}>জয় আই অসম</Text>
+            </View>
+          ) : null}
 
           {subtitle ? (
             <Text style={styles.subtitle} numberOfLines={1}>
@@ -305,6 +312,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.primary,
     letterSpacing: -0.4,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
+  },
+  assamMottoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+  },
+  assamMottoText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.freshLeaf,
     ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
   subtitle: {

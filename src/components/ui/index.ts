@@ -7,4 +7,4 @@ export type { BadgeVariant } from './Badge';
 export { Input } from './Input';
 export { EmptyState } from './EmptyState';
 export { ProductSkeletonGrid } from './SkeletonCard';
-export { JaapiLogoMark, GamusaDivider, VillageMarketIllustration } from './CulturalMotifs';
+export { JaapiLogoMark, GamusaDivider, VillageMarketIllustration, AssamMapLogo } from './CulturalMotifs';

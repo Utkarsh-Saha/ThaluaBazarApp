@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ShoppingBag, Store, Globe, ArrowRight, Sparkles } from 'lucide-react-native';
 import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '../constants/theme';
-import { JaapiLogoMark, GamusaDivider } from '../components/ui';
+import { JaapiLogoMark, GamusaDivider, AssamMapLogo } from '../components/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { triggerHaptic } from '../lib/haptics';
@@ -43,11 +43,17 @@ export default function WelcomeScreen() {
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 16 }]}>
       {/* Top Header with Language Switch */}
       <View style={styles.topBar}>
-        <View style={styles.brandRow}>
-          <JaapiLogoMark size={26} />
-          <Text style={styles.brandName}>
-            {language === 'as' ? 'থলুৱা বজাৰ' : 'Thaluwa Bazar'}
-          </Text>
+        <View>
+          <View style={styles.brandRow}>
+            <JaapiLogoMark size={26} />
+            <Text style={styles.brandName}>
+              {language === 'as' ? 'থলুৱা বজাৰ' : 'Thaluwa Bazar'}
+            </Text>
+          </View>
+          <View style={styles.assamMottoRow}>
+            <AssamMapLogo width={18} height={13} />
+            <Text style={styles.assamMottoText}>জয় আই অসম</Text>
+          </View>
         </View>
 
         <TouchableOpacity
@@ -159,6 +165,18 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: COLORS.primary,
     letterSpacing: -0.5,
+    ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
+  },
+  assamMottoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+  },
+  assamMottoText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.freshLeaf,
     ...(FONT_FAMILY.sans ? { fontFamily: FONT_FAMILY.sans } : {}),
   },
   langBtn: {

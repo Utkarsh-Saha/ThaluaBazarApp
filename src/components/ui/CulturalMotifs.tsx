@@ -106,3 +106,26 @@ export const VillageMarketIllustration: React.FC<{ width?: number; height?: numb
     </G>
   </Svg>
 );
+
+/**
+ * Compact Assam map silhouette with a subtle golden Brahmaputra river curve.
+ */
+export const AssamMapLogo: React.FC<{ width?: number; height?: number }> = ({
+  width = 20,
+  height = 14,
+}) => (
+  <Svg width={width} height={height} viewBox="0 0 40 28" fill="none">
+    {/* Assam geographical outline: Dhubri tail, Brahmaputra valley, Barak Valley lobe & Upper Assam */}
+    <Path
+      d="M2.5 13.5L5.5 11.2L10.5 10.8L16.5 9.2L24.5 7.4L31.5 3.6L37.5 3.8L38.2 6.6L34.2 9.4L28.5 12.2L22.8 14.5L20.5 17.5L22.2 21.8L20.4 25.4L16.8 25.6L15.4 22.4L16.4 18.6L14.2 15.8L9.6 15.6L5.8 17.4L2.8 16.4Z"
+      fill={COLORS.primary}
+    />
+    {/* Subtle Brahmaputra river line */}
+    <Path
+      d="M4.5 14.2C10.5 13.2 18.5 11.4 26.5 9.2C31.2 7.8 34.4 6.2 36.2 5.2"
+      stroke={COLORS.gold}
+      strokeWidth={1.4}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
