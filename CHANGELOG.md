@@ -6,7 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [Unreleased] - 2026-12-03
 
+### Visual Identity, Seller Plans, Profile Avatars & Image Upload Fixes
+
+#### Added
+- **Visual Identity & Design System Upgrade (`src/constants/theme.ts`, `src/components/ui/*`)**:
+  - Centralized the official Thaluwa Bazar palette (`#146B45` Forest Green, `#2E8B57` Fresh Leaf Green, `#FFF9EF` Warm Cream, `#E5A52B` Turmeric Gold, `#E8F2EB` Soft Sage, `#24312B` Charcoal, `#7B8790` Muted Grey, `#E4EAE5` Border Grey) with `SPACING`, `RADIUS`, `FONT_FAMILY`, `TYPOGRAPHY`, and warm `SHADOWS`.
+  - Created reusable design system components: `Button`, `Card`, `Badge`, `Input`, `EmptyState`, `ProductSkeletonGrid`, and minimal Assamese `CulturalMotifs` (`JaapiLogoMark`, `GamusaDivider`, `VillageMarketIllustration`).
+  - Redesigned the Explore home screen (`src/app/(tabs)/explore.tsx`), `Header.tsx`, `RadiusSlider.tsx`, `CategoryPills.tsx`, `ProductCard.tsx`, bottom navigation bar (`src/app/(tabs)/_layout.tsx`), and About footer (`src/app/(tabs)/profile.tsx`).
+- **Buyer & Seller Profile Picture Upload (`src/components/ProfileAvatarPicker.tsx`, `src/context/AuthContext.tsx`)**:
+  - Added camera capture, gallery selection (1:1 crop), and photo removal for both buyers (`src/app/(tabs)/profile.tsx`) and sellers (`src/app/seller/dashboard.tsx`).
+  - Added per-user `AsyncStorage` avatar caching, `updateProfileAvatar`, backwards-compatible `avatar_url` sync in `backend/src/controllers/authController.ts`, and `avatar_url` column migrations in `supabase/schema.sql`.
+- **Yearly Producer Membership Plan (`src/app/seller/subscription.tsx`)**:
+  - Added a **Yearly Membership** plan at **₹499/year** (365 days validity) with UPI payment modal support.
+
+#### Changed
+- **Updated Producer Membership Pricing (`src/app/seller/subscription.tsx`, `src/app/seller/dashboard.tsx`)**:
+  - Updated the standard producer membership from `₹20/month` to **₹99 for 3 months (90 days)**.
+- **Streamlined Seller Onboarding & Verification (`src/app/seller/register.tsx`, `src/app/seller/documents.tsx`, `src/app/seller/verification.tsx`, `src/app/seller/subscription.tsx`)**:
+  - Removed the SHG Member seller-type option, SHG Code field, SHG Certificate upload card, *SHG / Enterprise Code Registered* verification checklist item, and Pro SHG Cluster plan.
+
+#### Fixed
+- **Invisible Profile & Product Images After Upload (`src/lib/storage.ts`, `src/components/ProfileAvatarPicker.tsx`, `src/app/seller/add-product.tsx`, `src/app/seller/documents.tsx`)**:
+  - Fixed React Native `fetch(uri)` uploads writing 14-byte `"File not found"` payloads to Supabase Storage by decoding `base64` image bytes directly via `base64ToArrayBuffer`, adding `isValidImageBuffer` magic-byte checks, and using `XMLHttpRequest` (`responseType = 'arraybuffer'`) as fallback.
+  - Enabled `base64: true` and SDK 58 `mediaTypes: ['images']` across image pickers, plus added `onError` image fallbacks in `ProductCard.tsx`, `src/app/product/[id].tsx`, `src/app/seller/products.tsx`, and `ProfileAvatarPicker.tsx`.
 
 ## [Unreleased] - 2026-10-27
 
